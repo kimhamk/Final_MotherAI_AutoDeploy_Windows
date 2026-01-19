@@ -376,7 +376,7 @@ class MotherAITester:
             # Create replay session
             start_tick = max(0, current_tick - 10)
             self.run_test("Create Replay Session", "POST", "replay/session", 200, 
-                         params={"start_tick": start_tick, "end_tick": current_tick})
+                         params={"start_tick": start_tick})
 
     def test_alerts_endpoints(self):
         """Test alerts system endpoints"""
