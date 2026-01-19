@@ -32,6 +32,8 @@ from orchestration import (
     LLMRouter, AutoPilot, GovernancePanel, TaskType, AIRole,
     setup_orchestration, get_router, get_autopilot, get_governance
 )
+from voice_engine import get_voice_engine, VoiceEngine, AVAILABLE_VOICES
+from web_search_engine import get_web_search_engine, WebSearchEngine
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
