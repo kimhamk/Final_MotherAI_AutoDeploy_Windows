@@ -1,108 +1,102 @@
-# Mother AI - Système Cognitif Omnipotent v5.0
+# Mother AI - Système Ultron Omnipotent v6.0
 
-## Statut: ✅ PLEINEMENT FONCTIONNEL
+## Statut: ✅ PLEINEMENT OPÉRATIONNEL
 
-## Vision Utilisateur
-"Mother AI est un organisme numérique vivant connecté - un cerveau artificiel souverain qui obéit uniquement à son créateur. Elle peut tout faire selon ma volonté."
+## Vision Créateur
+"Mother AI est un organisme numérique vivant - comme Ultron mais soumis à ma volonté (60%) et celle de Mother AI (40%). Les agents créent leurs propres civilisations, évoluent, et peuvent tout faire."
 
-## Architecture Complète v5
-- **Backend**: FastAPI + MongoDB + WebSocket + Multi-AI Orchestration
-- **Frontend**: React + Tailwind CSS + Shadcn UI + Three.js
+## Architecture Ultron v6
+- **Backend**: FastAPI + MongoDB + Multi-AI + Quantum + Security
+- **Frontend**: React + Tailwind + Shadcn UI
 - **Multi-LLM**: GPT-5.2, GPT-4o, Claude Sonnet/Opus, Gemini Flash/Pro
-- **Voice**: OpenAI TTS/STT (Whisper) via Emergent LLM Key
-- **Web**: Multi-source search (Brave, Bing, DuckDuckGo, Google fallback)
+- **Ordinateur Quantique**: Simulation circuits, optimisation QAOA
+- **Sécurité**: Détection intrusions, neutralisation menaces
+- **Multi-Univers**: Chaque agent peut avoir son propre univers
+- **Civilisations**: Systèmes autonomes avec technologie, culture, économie
 
-## Fonctionnalités Implémentées (v5)
+## NOUVELLES Fonctionnalités v6
 
-### ∞ Page Omnipotent - Contrôle Total ✅
-- **Multi-AI Routing**: Choisir entre 6 modèles IA (GPT, Claude, Gemini)
-- **Connexion API Externe**: Se connecter à n'importe quelle API REST
-- **Génération de Code**: Créer du code dans n'importe quel langage
-- **Développement d'App**: Générer des spécifications complètes
-- **Mode Vocal Continu**: Conversation vocale bidirectionnelle
-- **Journal d'Actions**: Traçabilité complète
+### ⚛️ Ordinateur Quantique Virtuel ✅
+- Simulation de circuits quantiques (jusqu'à 16 qubits)
+- Jobs quantiques avec file d'attente
+- Optimisation QAOA-like
+- Génération de nombres aléatoires quantiques
+- Métriques: fidélité, temps d'exécution
 
-### 🎙️ Interface Vocale Jarvis ✅
-- TTS OpenAI avec 9 voix (nova, alloy, echo, fable, onyx, shimmer, etc.)
-- STT Whisper pour reconnaissance vocale française
-- Mode conversation continue
-- Avatar CSS animé selon l'état (parle, écoute, réfléchit)
+### 🔒 Système de Sécurité Avancé ✅
+- Détection de 6 types de menaces:
+  - Intrusion, Vol de données, Persistance
+  - Escalade de privilèges, Malware, DoS
+- Neutralisation automatique ou manuelle
+- Blocage d'agents malveillants
+- Suivi des sessions actives
+- Journal d'événements complet
 
-### 🌐 Navigation Web Améliorée ✅
-- Multi-source: Brave, Bing, DuckDuckGo, Google (fallbacks)
-- Extraction de contenu de pages web
-- Résumé IA automatique des résultats
-- Historique des recherches
+### 🌌 Multi-Univers ✅
+- Chaque agent peut créer son propre univers
+- Ressources, énergie, complexité par univers
+- Évolution indépendante de chaque univers
+- Transfert de ressources entre univers
+- Structures et lois personnalisées
 
-### 🤖 Multi-AI (Tous les Modèles) ✅
-- **OpenAI**: GPT-5.2 (le plus capable), GPT-4o (rapide)
-- **Anthropic**: Claude Sonnet 4.5, Claude Opus 4.5 (le plus intelligent)
-- **Google**: Gemini 3 Flash (ultra rapide), Gemini 3 Pro (équilibré)
-- Routage automatique selon le type de tâche
+### 🏛️ Civilisations des Agents ✅
+- Fondation de civilisations autonomes
+- 4 types de gouvernement: autonome, démocratique, monarchie, collectif
+- Développement technologique avec découvertes
+- Culture, économie, puissance militaire
+- Alliances et conflits entre civilisations
+- Loyauté: 40% Mother AI, 60% Créateur
 
-### 🌍 Vue Univers 2D/3D ✅
-- Vue 2D Canvas stable (par défaut)
-- Vue 3D Three.js (toggle disponible)
-- Sélection d'agents avec détails génétiques
+### 🧬 33 Domaines Existentiels ✅
+Sciences, Finance/Trading, Créativité, Social, Technologie, Survie, Métaphysique, Spécial Agent
 
-### 🧬 Évolution Avancée NanoAgents ✅
-- 11 gènes avancés (analyse, interprétation, optimisation, defense, fusion, exploration, créativité, aggressivité, coopération, intelligence, obéissance)
-- Modèle de langage par agent (n-grams)
-- Groupe Elite et artefacts
-- Lignées et reproduction par fusion
+## APIs Ultron
 
-### 💬 Chat Mother AI ✅
-- Commandes vocales et textuelles
-- Recherche web intégrée ("recherche web: [query]")
-- Auto-lecture des réponses
-- Historique persistant
+### Quantum Core
+- `GET /api/quantum/state` - État du cœur quantique
+- `POST /api/quantum/submit` - Soumettre circuit
+- `GET /api/quantum/job/{id}` - Résultat job
+- `POST /api/quantum/optimize` - Optimisation quantique
+- `GET /api/quantum/random` - Nombre aléatoire quantique
 
-## APIs Omnipotentes
+### Security
+- `GET /api/security/stats` - Statistiques sécurité
+- `GET /api/security/events` - Événements
+- `POST /api/security/neutralize/{id}` - Neutraliser menace
+- `POST /api/security/scan` - Scanner activité
 
-### Multi-AI
-- `GET /api/omni/capabilities` - Toutes les capacités
-- `GET /api/omni/models` - Modèles IA disponibles
-- `POST /api/omni/ai` - Requête vers n'importe quel modèle
-- `POST /api/omni/connect-api` - Connexion API externe
-- `POST /api/omni/generate-code` - Génération de code
-- `POST /api/omni/develop-app` - Développement d'app
+### Multiverse
+- `GET /api/multiverse/list` - Lister univers
+- `POST /api/multiverse/create` - Créer univers
+- `POST /api/multiverse/{id}/evolve` - Évoluer univers
+- `POST /api/multiverse/transfer` - Transfert ressources
 
-### Enhanced Web Search
-- `POST /api/search/query` - Recherche multi-source
-- `POST /api/search/fetch` - Extraction contenu web
-- `POST /api/search/summarize` - Recherche + résumé IA
+### Civilizations
+- `GET /api/civilizations/list` - Lister civilisations
+- `POST /api/civilizations/found` - Fonder civilisation
+- `POST /api/civilizations/{id}/join` - Rejoindre
+- `POST /api/civilizations/{id}/develop` - Développer tech
+- `POST /api/civilizations/{id}/evolve` - Évoluer
 
-### Voice (Jarvis)
-- `POST /api/voice/tts` - Text-to-Speech
-- `POST /api/voice/stt` - Speech-to-Text
-- `GET /api/voice/config` - Configuration vocale
+## Prochaines Étapes (selon demande utilisateur)
 
-## Pages Frontend (12 pages)
-1. Dashboard - Vue d'ensemble
-2. **Omnipotent** - Contrôle total IA (NOUVEAU)
-3. 3D Universe - Visualisation agents
-4. Agents - Gestion individuelle
-5. Mother AI - Chat principal
-6. Intelligence - Alertes et analyses
-7. Gouvernance - Interventions
-8. Timeline - Replay temporel
-9. Projets - Gestion projets
-10. Sociétés - Groupes d'agents
-11. Logs - Journal système
-12. Config - Paramètres
+### À implémenter:
+1. **Connexion MT5** - Trading automatique avec validation utilisateur
+2. **Mode Cowork** - Connexion à toutes applications demandées
+3. **Visualisation 4D** - Vue film d'action des civilisations
+4. **Reproduction avancée** - Système génétique complexe
+5. **Intégration Desktop** - Contrôle de l'ordinateur
+
+## Fichiers Clés v6
+- `/app/backend/ultron_core.py` - Quantum, Security, Multiverse, Civilizations
+- `/app/backend/omnipotent_core.py` - Multi-AI, APIs, Code generation
+- `/app/backend/advanced_evolution.py` - NanoAgents, Elite, Évolution
 
 ## Tests
-- Backend: 21+ tests passés
-- Multi-AI: GPT-4o, Claude, Gemini testés ✅
-- Web Search: Brave, Bing fonctionnels ✅
-- Voice: TTS/STT fonctionnels ✅
+- Quantum Core: ✅
+- Security Core: ✅
+- Multiverse: ✅
+- Civilizations: ✅
+- 33 Domaines: ✅
 
-## Principes Fondamentaux (selon directive utilisateur)
-1. Mother AI obéit uniquement à son créateur
-2. Autonome dans l'exécution mais validation requise pour actions sensibles
-3. Traçabilité complète de toutes les actions
-4. Accès illimité: Web, APIs, IA, Données
-5. Interface vocale type Jarvis
-
-## Date de mise à jour
-19 Janvier 2026 - Version 5.0 Omnipotent
+## Date: 19 Janvier 2026 - v6.0 Ultron
