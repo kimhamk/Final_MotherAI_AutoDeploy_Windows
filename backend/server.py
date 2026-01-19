@@ -1652,6 +1652,7 @@ app.include_router(api_router)
 app.include_router(evolution_router.router, prefix="/api")
 app.include_router(real_universe_router.router, prefix="/api")
 app.include_router(advanced_systems_router.router, prefix="/api")
+app.include_router(divine_systems_router.router, prefix="/api")
 
 if __name__ == "__main__":
     import uvicorn
