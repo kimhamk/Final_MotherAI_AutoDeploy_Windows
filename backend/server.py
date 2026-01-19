@@ -979,6 +979,149 @@ async def get_language_evolution_stats():
     return stats
 
 
+# ============= Omnipotent Core (Multi-AI, APIs, Development) =============
+
+class OmniAIRequest(BaseModel):
+    message: str
+    task_type: str = "chat"
+    model: Optional[str] = None
+    session_id: str = "default"
+
+class OmniAPIRequest(BaseModel):
+    api_name: str
+    endpoint: str
+    method: str = "GET"
+    headers: Optional[Dict] = None
+    data: Optional[Dict] = None
+    auth_token: Optional[str] = None
+
+class OmniCodeRequest(BaseModel):
+    requirements: str
+    language: str = "python"
+    framework: Optional[str] = None
+
+class OmniAppRequest(BaseModel):
+    description: str
+    app_type: str = "web"
+    tech_stack: Optional[List[str]] = None
+
+@api_router.get("/omni/capabilities")
+async def get_capabilities():
+    """Get Mother AI capabilities and permissions"""
+    return omnipotent_core.get_capabilities()
+
+@api_router.get("/omni/models")
+async def get_available_models():
+    """Get all available AI models"""
+    return {"models": omnipotent_core.get_available_models()}
+
+@api_router.post("/omni/ai")
+async def omni_ai_query(request: OmniAIRequest):
+    """Route query to appropriate AI model"""
+    task_map = {
+        "chat": OmniTaskType.CHAT,
+        "analysis": OmniTaskType.ANALYSIS,
+        "code": OmniTaskType.CODE,
+        "creative": OmniTaskType.CREATIVE,
+        "search": OmniTaskType.SEARCH,
+        "system": OmniTaskType.SYSTEM,
+        "development": OmniTaskType.DEVELOPMENT,
+    }
+    task_type = task_map.get(request.task_type, OmniTaskType.CHAT)
+    
+    result = await omnipotent_core.route_to_ai(
+        message=request.message,
+        task_type=task_type,
+        model_override=request.model,
+        session_id=request.session_id
+    )
+    return result
+
+@api_router.post("/omni/connect-api")
+async def omni_connect_api(request: OmniAPIRequest):
+    """Connect to external API"""
+    result = await omnipotent_core.connect_external_api(
+        api_name=request.api_name,
+        endpoint=request.endpoint,
+        method=request.method,
+        headers=request.headers,
+        data=request.data,
+        auth_token=request.auth_token
+    )
+    return result
+
+@api_router.post("/omni/generate-code")
+async def omni_generate_code(request: OmniCodeRequest):
+    """Generate code using AI"""
+    result = await omnipotent_core.generate_code(
+        requirements=request.requirements,
+        language=request.language,
+        framework=request.framework
+    )
+    return result
+
+@api_router.post("/omni/develop-app")
+async def omni_develop_app(request: OmniAppRequest):
+    """Generate complete app specification"""
+    result = await omnipotent_core.develop_app(
+        app_description=request.description,
+        app_type=request.app_type,
+        tech_stack=request.tech_stack
+    )
+    return result
+
+@api_router.post("/omni/analyze")
+async def omni_analyze_data(
+    data: Dict[str, Any],
+    analysis_type: str = Query(default="general"),
+    questions: List[str] = Query(default=[])
+):
+    """Analyze data using AI"""
+    result = await omnipotent_core.analyze_data(
+        data=data,
+        analysis_type=analysis_type,
+        questions=questions
+    )
+    return result
+
+@api_router.get("/omni/action-log")
+async def get_action_log(limit: int = Query(default=50)):
+    """Get Mother AI action log"""
+    return {"log": omnipotent_core.get_action_log(limit)}
+
+@api_router.post("/omni/set-permission")
+async def set_permission(permission: str = Query(...), value: bool = Query(...)):
+    """Set a permission (code_execution, etc.)"""
+    success = omnipotent_core.set_permission(permission, value)
+    return {"success": success, "permission": permission, "value": value}
+
+
+# ============= Enhanced Web Search =============
+
+@api_router.post("/search/query")
+async def enhanced_search_query(request: WebSearchRequest):
+    """Enhanced web search with multiple fallbacks"""
+    result = await enhanced_search.search(request.query, request.num_results)
+    return result
+
+@api_router.post("/search/fetch")
+async def enhanced_fetch_page(request: WebFetchRequest):
+    """Fetch webpage content"""
+    result = await enhanced_search.fetch_page(request.url)
+    return result
+
+@api_router.post("/search/summarize")
+async def enhanced_search_summarize(request: WebSearchRequest):
+    """Search and get AI summary"""
+    result = await enhanced_search.search_and_summarize(request.query, request.num_results)
+    return result
+
+@api_router.get("/search/history")
+async def enhanced_search_history(limit: int = Query(default=20)):
+    """Get search history"""
+    return {"history": enhanced_search.get_history(limit)}
+
+
 # ============= WebSocket =============
 
 @app.websocket("/ws")
