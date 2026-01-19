@@ -1409,6 +1409,169 @@ async def get_navigation_stats():
     return navigator.get_stats()
 
 
+# ============= Self-Maintenance System =============
+
+@api_router.get("/maintenance/status")
+async def get_maintenance_status():
+    """Get system maintenance status"""
+    return maintenance_sys.get_system_status()
+
+@api_router.post("/maintenance/diagnostics")
+async def run_system_diagnostics():
+    """Run full system diagnostics"""
+    result = await maintenance_sys.run_diagnostics()
+    return {
+        "health": result.health.value,
+        "cpu": result.cpu_usage,
+        "memory": result.memory_usage,
+        "errors": result.errors_detected,
+        "warnings": result.warnings,
+        "recommendations": result.recommendations
+    }
+
+@api_router.post("/maintenance/repair")
+async def auto_repair_system(issue_type: str = None):
+    """Auto-repair detected issues"""
+    result = await maintenance_sys.auto_repair(issue_type)
+    return result
+
+@api_router.post("/maintenance/security-harden")
+async def harden_security():
+    """Harden system security"""
+    result = await maintenance_sys.security_hardening()
+    return result
+
+@api_router.post("/maintenance/optimize")
+async def optimize_performance():
+    """Optimize system performance"""
+    result = await maintenance_sys.optimize_performance()
+    return result
+
+@api_router.post("/maintenance/generate-fix")
+async def generate_code_fix(bug_description: str):
+    """Generate code fix for a bug using AI"""
+    result = await maintenance_sys.generate_code_fix(bug_description)
+    return result
+
+@api_router.get("/maintenance/log")
+async def get_maintenance_log(limit: int = Query(default=50)):
+    """Get maintenance log"""
+    return {"log": maintenance_sys.get_maintenance_log(limit)}
+
+
+# ============= GitHub Connector =============
+
+@api_router.post("/github/search")
+async def search_github(query: str, limit: int = Query(default=10)):
+    """Search GitHub repositories"""
+    result = await github_connector.search_repos(query, limit)
+    return result
+
+@api_router.get("/github/trending")
+async def get_trending_repos(language: str = None):
+    """Get trending repositories"""
+    result = await github_connector.get_trending(language)
+    return result
+
+@api_router.get("/github/repo/{owner}/{repo}")
+async def get_repo_content(owner: str, repo: str, path: str = ""):
+    """Get repository content"""
+    result = await github_connector.fetch_repo_content(f"{owner}/{repo}", path)
+    return result
+
+@api_router.post("/github/examples")
+async def get_code_examples(topic: str):
+    """Find code examples on GitHub"""
+    result = await github_connector.get_code_examples(topic)
+    return result
+
+
+# ============= Desktop Agent =============
+
+@api_router.get("/desktop/capabilities")
+async def get_desktop_capabilities():
+    """Get desktop agent capabilities"""
+    return {"capabilities": desktop_agent.get_capabilities()}
+
+@api_router.post("/desktop/execute")
+async def execute_desktop_command(command: str, safe_mode: bool = True):
+    """Execute system command"""
+    result = await desktop_agent.execute_command(command, safe_mode)
+    return result
+
+@api_router.get("/desktop/system-info")
+async def get_desktop_system_info():
+    """Get system information"""
+    result = await desktop_agent.get_system_info()
+    return result
+
+@api_router.get("/desktop/history")
+async def get_command_history(limit: int = Query(default=20)):
+    """Get command history"""
+    return {"history": desktop_agent.get_history(limit)}
+
+
+# ============= MT5 Trading =============
+
+@api_router.post("/trading/connect")
+async def connect_mt5(account: int = None, password: str = None, server: str = None):
+    """Connect to MetaTrader 5"""
+    result = await mt5_connector.connect(account, password, server)
+    return result
+
+@api_router.get("/trading/account")
+async def get_trading_account():
+    """Get trading account info"""
+    result = await mt5_connector.get_account_info()
+    return result
+
+@api_router.get("/trading/positions")
+async def get_trading_positions():
+    """Get open positions"""
+    result = await mt5_connector.get_positions()
+    return result
+
+class TradeOrderRequest(BaseModel):
+    symbol: str
+    order_type: str
+    volume: float
+    price: float = None
+    stop_loss: float = None
+    take_profit: float = None
+    comment: str = ""
+
+@api_router.post("/trading/order")
+async def place_trade_order(request: TradeOrderRequest):
+    """Place a trading order"""
+    result = await mt5_connector.place_order(
+        symbol=request.symbol,
+        order_type=request.order_type,
+        volume=request.volume,
+        price=request.price,
+        stop_loss=request.stop_loss,
+        take_profit=request.take_profit,
+        comment=request.comment
+    )
+    return result
+
+@api_router.post("/trading/close/{ticket}")
+async def close_trading_position(ticket: int):
+    """Close a trading position"""
+    result = await mt5_connector.close_position(ticket)
+    return result
+
+@api_router.get("/trading/market/{symbol}")
+async def get_market_data(symbol: str):
+    """Get market data for a symbol"""
+    result = await mt5_connector.get_market_data(symbol)
+    return result
+
+@api_router.get("/trading/history")
+async def get_trading_history(limit: int = Query(default=50)):
+    """Get trading history"""
+    return {"history": mt5_connector.get_trade_history(limit)}
+
+
 # ============= WebSocket =============
 
 
