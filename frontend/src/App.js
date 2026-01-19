@@ -1,53 +1,57 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { UniverseProvider, useUniverse } from "./context/UniverseContext";
+import { useWebSocket } from "./hooks/useWebSocket";
+import { Layout } from "./components/layout/Layout";
+import DashboardPage from "./pages/DashboardPage";
+import AgentsPage from "./pages/AgentsPage";
+import ChatPage from "./pages/ChatPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import SocietiesPage from "./pages/SocietiesPage";
+import LogsPage from "./pages/LogsPage";
+import SettingsPage from "./pages/SettingsPage";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+function AppContent() {
+  const { isConnected, universeData } = useWebSocket();
+  const { updateFromWebSocket } = useUniverse();
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
+  // Sync WebSocket data with context
   useEffect(() => {
-    helloWorldApi();
-  }, []);
+    if (universeData) {
+      updateFromWebSocket({
+        metrics: {
+          ...universeData.metrics,
+          tick: universeData.tick,
+          is_running: universeData.isRunning,
+        },
+        agents: universeData.agents,
+      });
+    }
+  }, [universeData, updateFromWebSocket]);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout isConnected={isConnected} />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/agents" element={<AgentsPage />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/societies" element={<SocietiesPage />} />
+          <Route path="/logs" element={<LogsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <UniverseProvider>
+      <AppContent />
+    </UniverseProvider>
   );
 }
 
