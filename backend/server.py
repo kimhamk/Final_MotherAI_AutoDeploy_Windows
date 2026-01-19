@@ -81,6 +81,9 @@ universe: Universe = get_universe()
 mother_ai: MotherAIEngine = get_mother_ai(universe)
 memory_engine: Optional[MemoryEngine] = None
 intelligence_engine: Optional[IntelligenceEngine] = None
+router: Optional[LLMRouter] = None
+autopilot: Optional[AutoPilot] = None
+governance: Optional[GovernancePanel] = None
 
 # Background task for broadcasting
 async def broadcast_universe_state():
