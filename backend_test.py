@@ -319,18 +319,12 @@ class MotherAITester:
                     print(f"   {role}: {agent.get('provider', 'unknown')}/{agent.get('model', 'unknown')} - {'ACTIVE' if agent.get('initialized') else 'OFFLINE'}")
         
         # Route task
-        task_data = {
-            "task_type": "summary",
-            "prompt": "Summarize the current universe state",
-        }
-        self.run_test("Route Task", "POST", "orchestration/route", 200, params=task_data)
+        self.run_test("Route Task", "POST", "orchestration/route", 200, 
+                     params={"task_type": "summary", "prompt": "Summarize the current universe state"})
         
         # Get consensus
-        consensus_data = {
-            "prompt": "What is the best strategy for population growth?",
-            "require_auditor": False
-        }
-        self.run_test("Get Consensus", "POST", "orchestration/consensus", 200, params=consensus_data)
+        self.run_test("Get Consensus", "POST", "orchestration/consensus", 200, 
+                     params={"prompt": "What is the best strategy for population growth?", "require_auditor": "false"})
         
         # Get auto reports
         self.run_test("Get Auto Reports", "GET", "orchestration/auto-reports", 200, params={"limit": 10})
