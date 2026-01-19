@@ -639,6 +639,106 @@ async def clear_events():
     return {"deleted": result.deleted_count}
 
 
+# ============= Orchestration (Phase 4) =============
+
+@api_router.get("/orchestration/stats")
+async def get_orchestration_stats():
+    if not router:
+        raise HTTPException(status_code=503, detail="Router not available")
+    return router.get_stats()
+
+@api_router.post("/orchestration/route")
+async def route_task(
+    task_type: str = Query(...),
+    prompt: str = Query(...),
+    force_agent: str = Query(default=None)
+):
+    if not router:
+        raise HTTPException(status_code=503, detail="Router not available")
+    try:
+        ttype = TaskType(task_type)
+        fagent = AIRole(force_agent) if force_agent else None
+        result = await router.route_task(ttype, prompt, fagent)
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.post("/orchestration/consensus")
+async def get_consensus(
+    prompt: str = Query(...),
+    require_auditor: bool = Query(default=False)
+):
+    if not router:
+        raise HTTPException(status_code=503, detail="Router not available")
+    return await router.get_consensus(prompt, require_auditor)
+
+@api_router.get("/orchestration/auto-reports")
+async def get_auto_reports(limit: int = Query(default=20)):
+    if not autopilot:
+        raise HTTPException(status_code=503, detail="AutoPilot not available")
+    return autopilot.get_auto_reports(limit)
+
+@api_router.post("/orchestration/compare-epochs")
+async def compare_epochs(
+    epoch1_id: str = Query(...),
+    epoch2_id: str = Query(...)
+):
+    if not autopilot:
+        raise HTTPException(status_code=503, detail="AutoPilot not available")
+    return await autopilot.compare_epochs(epoch1_id, epoch2_id)
+
+
+# ============= Governance (Phase 6) =============
+
+class EventInjection(BaseModel):
+    event_type: str
+    params: Dict[str, Any] = {}
+
+@api_router.post("/governance/inject")
+async def inject_event(event: EventInjection):
+    if not governance:
+        raise HTTPException(status_code=503, detail="Governance not available")
+    return await governance.inject_event(event.event_type, event.params)
+
+@api_router.get("/governance/interventions")
+async def get_interventions(limit: int = Query(default=50)):
+    if not governance:
+        raise HTTPException(status_code=503, detail="Governance not available")
+    return governance.get_interventions(limit)
+
+@api_router.post("/governance/scenario")
+async def create_scenario(
+    name: str = Query(...),
+    description: str = Query(default=""),
+    events: str = Query(...)  # JSON string of events array
+):
+    if not governance:
+        raise HTTPException(status_code=503, detail="Governance not available")
+    try:
+        events_list = json.loads(events)
+        return await governance.create_scenario(name, description, events_list)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid events JSON")
+
+@api_router.get("/governance/scenarios")
+async def get_scenarios():
+    if not governance:
+        raise HTTPException(status_code=503, detail="Governance not available")
+    return governance.get_scenarios()
+
+@api_router.post("/governance/scenario/{scenario_id}/execute")
+async def execute_scenario(scenario_id: str):
+    if not governance:
+        raise HTTPException(status_code=503, detail="Governance not available")
+    return await governance.execute_scenario(scenario_id)
+
+@api_router.post("/governance/recommend")
+async def get_recommendation(context: str = Query(...)):
+    if not governance:
+        raise HTTPException(status_code=503, detail="Governance not available")
+    return await governance.get_ai_recommendation(context)
+
+
 # ============= WebSocket =============
 
 @app.websocket("/ws")
