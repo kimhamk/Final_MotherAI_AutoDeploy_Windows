@@ -93,6 +93,8 @@ autopilot: Optional[AutoPilot] = None
 governance: Optional[GovernancePanel] = None
 voice_engine: VoiceEngine = get_voice_engine()
 web_search_engine: WebSearchEngine = get_web_search_engine()
+omnipotent_core: OmnipotentCore = get_omnipotent_core()
+enhanced_search: EnhancedWebSearch = get_enhanced_search()
 
 # Background task for broadcasting
 async def broadcast_universe_state():
