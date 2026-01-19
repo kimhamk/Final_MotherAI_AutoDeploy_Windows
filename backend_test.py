@@ -427,6 +427,14 @@ class MotherAITester:
             self.test_societies_endpoints()
             self.test_events_endpoints()
             
+            # Test Phase 1-6 features
+            self.test_memory_endpoints()
+            self.test_intelligence_endpoints()
+            self.test_orchestration_endpoints()
+            self.test_governance_endpoints()
+            self.test_replay_endpoints()
+            self.test_alerts_endpoints()
+            
             # Cleanup
             self.cleanup_resources()
             
