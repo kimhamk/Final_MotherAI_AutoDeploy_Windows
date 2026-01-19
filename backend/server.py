@@ -44,6 +44,10 @@ from ultron_core import (
     VirtualQuantumCore, SecurityCore, MultiUniverseManager, CivilizationManager,
     ExistentialDomain
 )
+from global_awareness import (
+    get_global_awareness, get_navigator, get_all_domains,
+    GlobalAwarenessSystem, AutonomousNavigator, UniversalDomain
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
