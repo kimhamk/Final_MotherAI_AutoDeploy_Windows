@@ -44,15 +44,15 @@ class TestEvolutionSystemProposals:
                 "title": "TEST_Proposal_Optimization",
                 "description": "Test proposal for optimization",
                 "type": "optimization",
-                "files": ["server.py"],
-                "changes": {"test": "change"}
+                "files_to_modify": ["server.py"],
+                "code_changes": {},
+                "risk_level": "low"
             }
         )
         assert response.status_code == 200
         data = response.json()
-        assert "success" in data or "proposal" in data or "id" in data
+        assert "success" in data or "proposal_id" in data
         print(f"✅ Proposal created: {data}")
-        return data
     
     def test_get_evolution_history(self):
         """Test /api/evolution-system/history - Get evolution history"""
@@ -199,8 +199,7 @@ class TestRequestHelp:
     def test_request_help(self):
         """Test /api/evolution-system/request-help - Request assistance"""
         response = requests.post(
-            f"{BASE_URL}/api/evolution-system/request-help",
-            json={"problem": "Test help request"}
+            f"{BASE_URL}/api/evolution-system/request-help?problem=Test%20help%20request"
         )
         assert response.status_code == 200
         data = response.json()
