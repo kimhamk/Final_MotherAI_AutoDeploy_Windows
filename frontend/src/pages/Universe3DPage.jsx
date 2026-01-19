@@ -150,7 +150,7 @@ export default function Universe3DPage() {
   const { agents, metrics, selectedAgent, setSelectedAgent } = useUniverse();
   const [showConnections, setShowConnections] = useState(true);
   const [autoRotate, setAutoRotate] = useState(false);
-  const [use3D, setUse3D] = useState(true);
+  const [use3D, setUse3D] = useState(false); // Default to 2D for stability
   const [webglSupported, setWebglSupported] = useState(true);
 
   // Check WebGL support
