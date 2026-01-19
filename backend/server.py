@@ -52,6 +52,10 @@ from self_maintenance import (
     get_maintenance_system, get_github_connector, get_desktop_agent, get_mt5_connector,
     SelfMaintenanceSystem, GitHubConnector, DesktopAgent, MT5Connector
 )
+from auto_evolution_core import get_auto_evolution, AutoEvolutionEngine
+from real_universe_engine import get_real_multiverse, RealMultiverse
+from real_desktop_agent import generate_desktop_agent_installer
+from routers import evolution_router, real_universe_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
