@@ -5,9 +5,7 @@ const API_BASE = `${BACKEND_URL}/api`;
 
 const api = axios.create({
   baseURL: API_BASE,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
 // Universe API
@@ -22,8 +20,7 @@ export const universeApi = {
 
 // Agents API
 export const agentsApi = {
-  list: (aliveOnly = true, limit = 100) => 
-    api.get(`/agents?alive_only=${aliveOnly}&limit=${limit}`),
+  list: (aliveOnly = true, limit = 100) => api.get(`/agents?alive_only=${aliveOnly}&limit=${limit}`),
   get: (id) => api.get(`/agents/${id}`),
   create: (data) => api.post('/agents', data),
   update: (id, data) => api.patch(`/agents/${id}`, data),
@@ -32,12 +29,76 @@ export const agentsApi = {
 
 // Chat API (Mother AI)
 export const chatApi = {
-  send: (message, sessionId = 'default') => 
-    api.post('/chat', { message, session_id: sessionId }),
-  getHistory: (sessionId = 'default', limit = 50) =>
-    api.get(`/chat/history?session_id=${sessionId}&limit=${limit}`),
-  clearHistory: (sessionId = 'default') =>
-    api.delete(`/chat/history?session_id=${sessionId}`),
+  send: (message, sessionId = 'default') => api.post('/chat', { message, session_id: sessionId }),
+  getHistory: (sessionId = 'default', limit = 50) => api.get(`/chat/history?session_id=${sessionId}&limit=${limit}`),
+  clearHistory: (sessionId = 'default') => api.delete(`/chat/history?session_id=${sessionId}`),
+};
+
+// Memory API
+export const memoryApi = {
+  getStats: () => api.get('/memory/stats'),
+  createSnapshot: (label, notes) => api.post(`/memory/snapshot?label=${encodeURIComponent(label || '')}&notes=${encodeURIComponent(notes || '')}`),
+  listSnapshots: (limit = 50, type = null) => {
+    let url = `/memory/snapshots?limit=${limit}`;
+    if (type) url += `&snapshot_type=${type}`;
+    return api.get(url);
+  },
+  getSnapshot: (id) => api.get(`/memory/snapshots/${id}`),
+  getTimeline: (params = {}) => {
+    const query = new URLSearchParams();
+    if (params.startTick) query.append('start_tick', params.startTick);
+    if (params.endTick) query.append('end_tick', params.endTick);
+    if (params.categories) query.append('categories', params.categories);
+    if (params.minImportance) query.append('min_importance', params.minImportance);
+    if (params.limit) query.append('limit', params.limit);
+    return api.get(`/memory/timeline?${query.toString()}`);
+  },
+  getEpochs: (limit = 20) => api.get(`/memory/epochs?limit=${limit}`),
+  getCurrentEpoch: () => api.get('/memory/epochs/current'),
+  startEpoch: (name, description = '') => api.post(`/memory/epochs?name=${encodeURIComponent(name)}&description=${encodeURIComponent(description)}`),
+  searchMemory: (query, type, tags, limit = 20) => {
+    const params = new URLSearchParams();
+    if (query) params.append('query', query);
+    if (type) params.append('memory_type', type);
+    if (tags) params.append('tags', tags);
+    params.append('limit', limit);
+    return api.get(`/memory/search?${params.toString()}`);
+  },
+  storeMemory: (type, title, content, importance = 0.5, tags = '') => 
+    api.post(`/memory/store?memory_type=${type}&title=${encodeURIComponent(title)}&content=${encodeURIComponent(content)}&importance=${importance}&tags=${tags}`),
+};
+
+// Replay API
+export const replayApi = {
+  getRange: () => api.get('/replay/range'),
+  getFrame: (tick) => api.get(`/replay/frame/${tick}`),
+  createSession: (startTick, endTick = null) => {
+    let url = `/replay/session?start_tick=${startTick}`;
+    if (endTick) url += `&end_tick=${endTick}`;
+    return api.post(url);
+  },
+};
+
+// Alerts API
+export const alertsApi = {
+  list: (unresolvedOnly = true, limit = 50) => api.get(`/alerts?unresolved_only=${unresolvedOnly}&limit=${limit}`),
+  acknowledge: (id) => api.post(`/alerts/${id}/acknowledge`),
+  resolve: (id, notes = '') => api.post(`/alerts/${id}/resolve?notes=${encodeURIComponent(notes)}`),
+};
+
+// Intelligence API
+export const intelligenceApi = {
+  analyzePopulation: () => api.post('/intelligence/analyze/population'),
+  analyzeAgent: (agentId) => api.post(`/intelligence/analyze/agent/${agentId}`),
+  detectPatterns: () => api.post('/intelligence/patterns'),
+  predict: (ticksAhead = 100) => api.post(`/intelligence/predict?ticks_ahead=${ticksAhead}`),
+  generateReport: () => api.post('/intelligence/report'),
+  ask: (question) => api.post(`/intelligence/ask?question=${encodeURIComponent(question)}`),
+};
+
+// Decisions API
+export const decisionsApi = {
+  list: (limit = 50) => api.get(`/decisions?limit=${limit}`),
 };
 
 // Projects API
@@ -53,8 +114,7 @@ export const societiesApi = {
   list: () => api.get('/societies'),
   get: (id) => api.get(`/societies/${id}`),
   create: (data) => api.post('/societies', data),
-  addMember: (societyId, agentId) =>
-    api.post(`/societies/${societyId}/members?agent_id=${agentId}`),
+  addMember: (societyId, agentId) => api.post(`/societies/${societyId}/members?agent_id=${agentId}`),
 };
 
 // Events API
