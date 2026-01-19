@@ -55,7 +55,10 @@ from self_maintenance import (
 from auto_evolution_core import get_auto_evolution, AutoEvolutionEngine
 from real_universe_engine import get_real_multiverse, RealMultiverse
 from real_desktop_agent import generate_desktop_agent_installer
-from routers import evolution_router, real_universe_router
+from consciousness_engine import get_consciousness, ConsciousnessEngine
+from temporal_engine import get_temporal_engine, TemporalEngine
+from evolution_analytics import get_evolution_analytics, EvolutionAnalytics
+from routers import evolution_router, real_universe_router, advanced_systems_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
