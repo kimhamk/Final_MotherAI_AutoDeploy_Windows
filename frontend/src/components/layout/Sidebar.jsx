@@ -13,12 +13,14 @@ import {
   Clock,
   Sparkles,
   Box,
-  Shield
+  Shield,
+  Infinity
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const navItems = [
   { path: '/', icon: Activity, label: 'Dashboard', exact: true },
+  { path: '/omnipotent', icon: Infinity, label: 'Omnipotent', highlight: true },
   { path: '/universe3d', icon: Box, label: '3D Universe' },
   { path: '/agents', icon: Users, label: 'Agents' },
   { path: '/chat', icon: MessageSquare, label: 'Mother AI' },
