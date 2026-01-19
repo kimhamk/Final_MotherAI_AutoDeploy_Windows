@@ -58,7 +58,10 @@ from real_desktop_agent import generate_desktop_agent_installer
 from consciousness_engine import get_consciousness, ConsciousnessEngine
 from temporal_engine import get_temporal_engine, TemporalEngine
 from evolution_analytics import get_evolution_analytics, EvolutionAnalytics
-from routers import evolution_router, real_universe_router, advanced_systems_router
+from divine_laws import get_universal_laws, DIVINE_CREATOR, inject_divine_genome
+from business_blueprints import get_business_blueprints, BusinessBlueprintsSystem
+from cinematic_observation import get_cinematic_engine, CinematicObservationEngine
+from routers import evolution_router, real_universe_router, advanced_systems_router, divine_systems_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
