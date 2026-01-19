@@ -1,96 +1,110 @@
-# Mother AI - Central Cognitive Organism v3.0 COMPLETE
+# Mother AI - Central Cognitive Organism v4.0
+
+## Statut: ✅ FONCTIONNEL
 
 ## Original Problem Statement
-Création d'un système "Mother AI" - un cerveau artificiel souverain pour piloter, structurer et faire évoluer des écosystèmes complexes avec univers virtuel d'agents IA autonomes.
+Création d'un système "Mother AI" - un cerveau artificiel souverain avec interface vocale type Jarvis, capacités de navigation web, univers virtuel 3D/4D d'agents évolutifs, et obéissance totale à l'utilisateur.
 
-## Architecture Complète
+## Architecture Complète v4
 - **Backend**: FastAPI + MongoDB + WebSocket + Multi-AI Orchestration
-- **Frontend**: React + Tailwind CSS + Shadcn UI + Three.js
-- **LLM Core**: GPT-5.2 (Core Brain) via Emergent LLM Key
-- **LLM Worker**: Gemini 3 Flash (tâches rapides)
-- **LLM Auditor**: Claude Sonnet 4.5 (vérification)
-- **Real-time**: Polling + WebSocket fallback
+- **Frontend**: React + Tailwind CSS + Shadcn UI + Three.js (2D/3D views)
+- **LLM Core**: GPT-5.2 via Emergent LLM Key
+- **LLM Worker**: Gemini 3 Flash
+- **Voice**: OpenAI TTS/STT (Whisper) via Emergent LLM Key
+- **Web Search**: DuckDuckGo scraping
+- **Real-time**: Polling + WebSocket
 
-## Toutes les 6 Phases Implémentées ✅
+## Fonctionnalités Implémentées (v4)
 
-### PHASE 1 - MÉMOIRE & TEMPS ✅
-- Snapshots automatiques (toutes les 50 ticks)
-- Timeline des événements avec importance
-- Système d'époques (epochs)
-- Interface Replay (play/pause, 0.5x-4x)
-- Journal des décisions
+### 🎙️ Interface Vocale Jarvis (P0) ✅
+- Text-to-Speech (TTS) avec 9 voix disponibles (nova, alloy, echo, etc.)
+- Speech-to-Text (STT) avec Whisper
+- Bouton microphone dans l'interface de chat
+- Auto-lecture des réponses de Mother AI
+- Configuration vitesse/voix personnalisable
 
-### PHASE 2 - PERCEPTION 3D ✅
-- Visualisation Three.js temps réel
-- Agents comme sphères (couleur=génération, taille=énergie)
-- Connexions de proximité
-- Contrôles caméra (orbit, zoom, auto-rotation)
+### 🌐 Navigation Web (P1) ✅
+- Recherche web via DuckDuckGo
+- Récupération de contenu de pages web
+- Résumé IA des résultats de recherche
+- Commande explicite: "recherche web: [query]"
+- Mode automatique intelligent (à améliorer)
+- Historique des recherches
 
-### PHASE 3 - INTELLIGENCE ÉMERGENTE ✅
-- Analyse population GPT-5.2
-- Détection de patterns
-- Prédictions (+100 ticks)
-- Rapports complets
-- Alertes intelligentes
-- Mémoire sémantique
+### 🌍 Vue Univers 2D/3D (P0) ✅
+- Vue 2D Canvas fonctionnelle (stable)
+- Vue 3D Three.js (fonctionne dans navigateur réel)
+- Toggle 2D/3D dans l'interface
+- Auto-rotation et contrôles caméra
+- Sélection d'agents avec détails
 
-### PHASE 4 - ORCHESTRATION MULTI-IA ✅
-- LLMRouter pour distribution des tâches
-- GPT-5.2 (Core) - décisions stratégiques
-- Gemini 3 Flash (Worker) - tâches rapides
-- Claude Sonnet 4.5 (Auditor) - vérification
-- Auto-rapports périodiques
+### 🧬 Système d'Évolution Avancée (P1) ✅
+- NanoAgents avec gènes avancés (analyse, interprétation, optimisation, defense, fusion, exploration, créativité)
+- Modèle de langage inférentiel par agent (n-grams)
+- Reproduction par fusion génétique avec mutation
+- Groupe Elite pour agents performants
+- Artefacts créés par agents
+- API complète pour évolution (/api/evolution/*)
 
-### PHASE 5 - MÉTA-COGNITION ✅
-- Comparaison d'époques
-- Journal des décisions traçables
-- Mémoire sémantique persistante
-- Stats d'orchestration
+### 💬 Chat Mother AI (Existant) ✅
+- Commandes structurées (help, metrics, status, list agents, etc.)
+- Conversation naturelle via GPT-5.2
+- Historique de session persistant
+- Formatage enrichi des réponses
 
-### PHASE 6 - PILOTAGE SUPÉRIEUR ✅
-- 5 interventions: energy_boost, energy_drain, mutation_wave, spawn_agents, cull_weak
-- Conseiller IA de gouvernance
-- Historique des interventions
+### 📊 Monitoring & Gouvernance (Existant) ✅
+- Dashboard temps réel
+- Métriques de l'univers
+- Système d'alertes
+- Interventions de gouvernance
 - Scénarios d'expérimentation
 
-## 11 Pages Frontend
-1. Dashboard - Vue d'ensemble + métriques
-2. 3D Universe - Visualisation spatiale Three.js
-3. Agents - Liste et gestion CRUD
-4. Mother AI Chat - Interface conversationnelle GPT-5.2
-5. Intelligence - Analyse avancée + alertes
-6. Gouvernance - Interventions + pilotage
-7. Timeline - Replay historique
-8. Projects - Gestion de projets
-9. Societies - Gestion de sociétés
-10. Logs - Journal d'événements
-11. Config - Configuration système
+## APIs Principales
 
-## 50+ API Endpoints
-- Universe: /api/universe/* (metrics, snapshot, start, stop, reset)
-- Agents: /api/agents/* (CRUD complet)
-- Chat: /api/chat/* (send, history)
-- Memory: /api/memory/* (snapshots, timeline, epochs)
-- Replay: /api/replay/* (range, frame, session)
-- Intelligence: /api/intelligence/* (analyze, patterns, predict, report)
-- Alerts: /api/alerts/* (list, acknowledge, resolve)
-- Orchestration: /api/orchestration/* (stats, route, consensus)
-- Governance: /api/governance/* (inject, interventions, scenarios, recommend)
-- Projects/Societies: CRUD complet
+### Voice (Jarvis)
+- `GET /api/voice/config` - Configuration vocale
+- `POST /api/voice/tts` - Text-to-Speech
+- `POST /api/voice/stt` - Speech-to-Text
+- `POST /api/voice/set-voice` - Changer voix
+- `POST /api/voice/set-speed` - Changer vitesse
 
-## Communication avec Mother AI
-- **Chat en langage naturel** → GPT-5.2 analyse et répond
-- **Commandes structurées** → list agents, help, metrics, start, stop, reset
-- **Questions stratégiques** → Analyse avec contexte de l'univers
-- **Conseils de gouvernance** → Recommandations d'intervention
+### Web Search
+- `POST /api/web/search` - Recherche web
+- `POST /api/web/fetch` - Récupérer page web
+- `POST /api/web/search-summarize` - Recherche + résumé IA
+- `GET /api/web/history` - Historique recherches
+
+### Advanced Evolution
+- `GET /api/evolution/agents` - Liste NanoAgents
+- `POST /api/evolution/create-agent` - Créer NanoAgent
+- `POST /api/evolution/step` - Step d'évolution
+- `GET /api/evolution/elite` - Groupe Elite
+- `GET /api/evolution/lineage/{id}` - Lignée d'un agent
+- `GET /api/evolution/artifacts` - Artefacts créés
+- `GET /api/evolution/language-stats` - Stats langage
 
 ## Tests
-- Backend: 93.9% fonctionnel
-- Frontend: 85% fonctionnel
-- Chat Mother AI: 100% fonctionnel
+- Backend: 21/21 tests passés (100%)
+- Frontend: Fonctionnel (Chat + Voice + 2D Universe)
 
-## Next Enhancements (Optionnel)
-1. Visualisation 3D améliorée avec heatmaps
-2. Notifications push pour alertes critiques
-3. Export de données et replay complet
-4. API d'extension pour plugins
+## Fichiers Clés v4
+- `/app/backend/voice_engine.py` - Moteur vocal TTS/STT
+- `/app/backend/web_search_engine.py` - Recherche web
+- `/app/backend/advanced_evolution.py` - NanoAgents et Elite
+- `/app/frontend/src/components/VoiceInterface.jsx` - Interface Jarvis
+- `/app/frontend/src/pages/ChatPage.jsx` - Chat avec voix
+- `/app/frontend/src/pages/Universe3DPage.jsx` - Vue 2D/3D
+
+## Issues Connues
+1. Vue 3D WebGL peut avoir des erreurs dans certains environnements de test (fallback 2D disponible)
+2. Recherche web via DuckDuckGo peut retourner des résultats vides (scraping)
+
+## Prochaines Améliorations (Backlog)
+1. Avatar 3D animé de Mother AI
+2. Mode conversation continue vocale
+3. Amélioration recherche web (API dédiée)
+4. Heatmaps et visualisations 4D avancées
+5. Notifications push pour alertes critiques
+
+## Date de mise à jour
+19 Janvier 2026
