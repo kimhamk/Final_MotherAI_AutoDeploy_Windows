@@ -96,6 +96,33 @@ export const intelligenceApi = {
   ask: (question) => api.post(`/intelligence/ask?question=${encodeURIComponent(question)}`),
 };
 
+// Orchestration API (Phase 4)
+export const orchestrationApi = {
+  getStats: () => api.get('/orchestration/stats'),
+  routeTask: (taskType, prompt, forceAgent = null) => {
+    let url = `/orchestration/route?task_type=${taskType}&prompt=${encodeURIComponent(prompt)}`;
+    if (forceAgent) url += `&force_agent=${forceAgent}`;
+    return api.post(url);
+  },
+  getConsensus: (prompt, requireAuditor = false) => 
+    api.post(`/orchestration/consensus?prompt=${encodeURIComponent(prompt)}&require_auditor=${requireAuditor}`),
+  getAutoReports: (limit = 20) => api.get(`/orchestration/auto-reports?limit=${limit}`),
+  compareEpochs: (epoch1Id, epoch2Id) => 
+    api.post(`/orchestration/compare-epochs?epoch1_id=${epoch1Id}&epoch2_id=${epoch2Id}`),
+};
+
+// Governance API (Phase 6)
+export const governanceApi = {
+  injectEvent: (eventType, params = {}) => 
+    api.post('/governance/inject', { event_type: eventType, params }),
+  getInterventions: (limit = 50) => api.get(`/governance/interventions?limit=${limit}`),
+  createScenario: (name, description, events) => 
+    api.post(`/governance/scenario?name=${encodeURIComponent(name)}&description=${encodeURIComponent(description)}&events=${encodeURIComponent(JSON.stringify(events))}`),
+  getScenarios: () => api.get('/governance/scenarios'),
+  executeScenario: (scenarioId) => api.post(`/governance/scenario/${scenarioId}/execute`),
+  getRecommendation: (context) => api.post(`/governance/recommend?context=${encodeURIComponent(context)}`),
+};
+
 // Decisions API
 export const decisionsApi = {
   list: (limit = 50) => api.get(`/decisions?limit=${limit}`),
