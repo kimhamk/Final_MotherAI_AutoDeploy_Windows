@@ -105,10 +105,11 @@ class MotherAIEngine:
         
         # List agents
         if q.startswith("list agents") or q == "agents":
-            data = self.universe.snapshot()[:50]
+            data = self.universe.snapshot()[:20]  # Limit to 20 for response
+            summary_data = [{"marker": a.get("marker"), "energy": round(a.get("energy", 0), 2), "gen": a.get("generation", 0)} for a in data]
             return {
-                "reply": f"📊 {len(data)} agents actifs (affichage: max 50)",
-                "data": data,
+                "reply": f"📊 {len(self.universe.snapshot())} agents actifs (affichage: 20 max)",
+                "data": summary_data,
                 "command_type": "list_agents"
             }
         
