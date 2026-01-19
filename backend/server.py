@@ -39,6 +39,11 @@ from web_search_engine import get_web_search_engine, WebSearchEngine
 from advanced_evolution import NanoAgent, EliteGroup, AdvancedGenes, get_evolution_manager
 from omnipotent_core import get_omnipotent_core, OmnipotentCore, TaskType as OmniTaskType
 from enhanced_web_search import get_enhanced_search, EnhancedWebSearch
+from ultron_core import (
+    get_quantum_core, get_security_core, get_multiverse, get_civilization_manager,
+    VirtualQuantumCore, SecurityCore, MultiUniverseManager, CivilizationManager,
+    ExistentialDomain
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
