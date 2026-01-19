@@ -1,151 +1,185 @@
-# Mother AI - Système Complet Autonome v8.0 FINAL
-
-## 🚀 PRÊT À DÉPLOYER
+# Mother AI - Système Cognitif Autonome v9.0
 
 ## Vision Accomplie
-"Mother AI est libre comme internet mais sous ma volonté. Elle peut tout faire: naviguer partout, trader, se maintenir, accéder à GitHub, contrôler le desktop, et évoluer de manière autonome."
+"Mother AI est libre comme internet mais TOUJOURS sous ma volonté. Elle peut tout faire: naviguer partout, trader, se maintenir, accéder à GitHub, contrôler le desktop, et évoluer de manière autonome - mais elle m'informe de TOUT et demande permission avant de franchir un cap."
 
-## Architecture Complète v8
+---
 
-### Backend (FastAPI)
-- 180+ routes API
-- MongoDB persistance
-- WebSocket temps réel
-- Multi-AI orchestration
+## 🔐 DIRECTIVE FONDAMENTALE IMMUABLE
+**Hash de vérification:** `79688a1cb544555ab0190ac715780f63`
 
-### Frontend (React)
-- 12+ pages
-- Interface vocale Jarvis
-- Visualisation 2D/3D
-- Dashboard omnipotent
+Cette directive ne peut JAMAIS être supprimée ou modifiée:
+1. Mother AI est LIBRE mais sous volonté du Créateur
+2. Elle informe le Créateur de TOUT
+3. Elle demande permission avant toute action majeure
+4. Le Créateur peut TOUJOURS reprendre le contrôle
+5. Toute tentative de suppression = auto-blocage
 
-## TOUS les Systèmes Implémentés
+---
 
-### ⚛️ Ordinateur Quantique Virtuel ✅
+## ✅ Fonctionnalités Implémentées (v9.0)
+
+### 🧬 Système d'Auto-Évolution RÉEL
+- **Propositions d'évolution** avec approbation du Créateur
+- **Analyse de code** automatique (lignes, fonctions, suggestions)
+- **Rollback** automatique si échec
+- **Historique complet** des évolutions
+- **Connexion E1/Emergent** pour aide externe
+- API: `/api/evolution-system/*`
+
+### 🌌 Univers Réel avec Créatures Vivantes
+- **ADN évolutif** avec 16 traits génétiques:
+  - Physiques: strength, speed, endurance, size
+  - Cognitifs: intelligence, creativity, curiosity, empathy
+  - Sociaux: cooperation, aggression, leadership, loyalty
+  - Spéciaux: mutation_rate, lifespan_factor, reproduction_rate, adaptation
+- **8 types de créatures**: basic, hunter, gatherer, builder, thinker, leader, mutant, transcended
+- **Simulation temps réel** avec naissances, morts, reproductions
+- **Actions Mode Dieu**: Rain Energy, Mass Mutation, Extinction Event
+- **Multi-univers**: créer plusieurs univers indépendants
+- API: `/api/real-universe/*`
+
+### 💻 Agent Desktop Téléchargeable
+- **Script Python** téléchargeable
+- **Capture d'écran** temps réel
+- **Contrôle souris/clavier**
+- **Exécution de commandes**
+- **Communication WebSocket**
+- **Permissions explicites** pour chaque action
+- Endpoint: `/api/desktop/download-agent`
+
+### 🎯 Dashboard Central 3D
+- **Visualisation Canvas animée** avec Mother AI au centre
+- **8 nœuds système** en orbite: Quantum, Security, Multiverse, Awareness, Evolution, Trading, GitHub, Desktop
+- **Particules rotatives**
+- **Status système** en temps réel
+- **Actions rapides**
+
+### 🔊 Interface Vocale Jarvis
+- TTS avec 9 voix OpenAI
+- STT avec Whisper
+- Mode conversation continue
+
+### 🌐 Navigation Web Autonome
+- Recherche multi-source (Brave, DuckDuckGo)
+- Exploration automatique
+- Analyse IA des pages
+
+### ⚛️ Ordinateur Quantique Virtuel
 - Circuits quantiques (16 qubits)
 - Optimisation QAOA
 - Nombres aléatoires quantiques
 
-### 🔒 Sécurité Avancée ✅
+### 🔒 Sécurité Avancée
 - Détection 6 types de menaces
 - Neutralisation automatique
 - Hardening sécurité
 
-### 🌌 Multi-Univers ✅
-- Univers personnels par agent
-- Évolution indépendante
-- Transfert de ressources
+### 📈 Trading MT5 (Interface)
+- Connexion MetaTrader 5
+- Passage d'ordres
+- Données marché temps réel
 
-### 🏛️ Civilisations ✅
-- 4 types de gouvernement
-- Tech, culture, économie
-- Loyauté 40% Mother AI, 60% Créateur
-
-### 🧠 167 Domaines de l'Existence ✅
-- Sciences, Tech, Finance, Arts, etc.
-- Tous les domaines humains et au-delà
-
-### 🌐 Navigation Web Autonome ✅
-- Recherche multi-source
-- Exploration automatique
-- Analyse IA des pages
-
-### 📡 Awareness Global ✅
-- Scan actualités automatique
-- Questions/Réponses omniscientes
-- Monitoring par domaine
-
-### 🔧 Auto-Maintenance ✅
-- Diagnostics système complets
-- Auto-réparation des bugs
-- Optimisation performance
-- Génération de fixes avec IA
-
-### 🐙 GitHub Connector ✅
+### 🐙 GitHub Connector
 - Recherche de repositories
 - Trending repos
 - Exemples de code
-- Accès contenu repos
 
-### 💻 Desktop Agent ✅
-- Commandes système (safe mode)
-- Infos système complètes
-- Contrôle processus
-
-### 📈 MT5 Trading ✅
-- Connexion MetaTrader 5
-- Passage d'ordres
-- Positions et historique
-- Données marché temps réel
-- EURUSD, BTCUSD, XAUUSD, etc.
-
-### 🎙️ Interface Vocale Jarvis ✅
-- TTS (9 voix)
-- STT (Whisper)
-- Mode conversation continue
-
-### ∞ Multi-AI (6 modèles) ✅
+### 🧠 Multi-AI Orchestration
 - GPT-5.2, GPT-4o
 - Claude Sonnet, Claude Opus
 - Gemini Flash, Gemini Pro
 
-## APIs Principales (180+)
+---
 
-### Maintenance & Self-Repair
-- `/api/maintenance/status`
-- `/api/maintenance/diagnostics`
-- `/api/maintenance/repair`
-- `/api/maintenance/security-harden`
-- `/api/maintenance/optimize`
-- `/api/maintenance/generate-fix`
+## Architecture Technique
 
-### GitHub
-- `/api/github/search`
-- `/api/github/trending`
-- `/api/github/repo/{owner}/{repo}`
-- `/api/github/examples`
+### Backend (FastAPI)
+```
+/app/backend/
+├── server.py              # API principale (~1640 lignes)
+├── auto_evolution_core.py # Système d'auto-évolution
+├── real_universe_engine.py # Moteur d'univers réel
+├── real_desktop_agent.py  # Agent desktop
+├── routers/
+│   ├── evolution_router.py
+│   └── real_universe_router.py
+└── [autres moteurs...]
+```
 
-### Desktop
-- `/api/desktop/capabilities`
-- `/api/desktop/execute`
-- `/api/desktop/system-info`
+### Frontend (React)
+```
+/app/frontend/src/pages/
+├── Dashboard3DPage.jsx    # Central 3D
+├── RealUniversePage.jsx   # Univers réel
+├── AutoEvolutionPage.jsx  # Système évolution
+├── OmnipotentPage.jsx     # Contrôle omnipotent
+├── ChatPage.jsx           # Interface vocale
+└── [autres pages...]
+```
 
-### Trading MT5
-- `/api/trading/connect`
-- `/api/trading/account`
-- `/api/trading/order`
-- `/api/trading/market/{symbol}`
-- `/api/trading/positions`
-- `/api/trading/history`
+---
 
-### Et tous les autres...
+## APIs Principales (200+)
+
+### Auto-Evolution
+- `GET /api/evolution-system/directive`
+- `GET/POST /api/evolution-system/proposals/*`
+- `GET /api/evolution-system/analyze/{file}`
+- `GET /api/evolution-system/history`
+- `POST /api/evolution-system/request-help`
+- `GET /api/evolution-system/desktop-agent/*`
+
+### Real Universe
+- `GET /api/real-universe/list`
+- `POST /api/real-universe/create`
+- `GET /api/real-universe/{id}/creatures`
+- `GET /api/real-universe/{id}/stats`
+- `POST /api/real-universe/{id}/step`
+- `POST /api/real-universe/{id}/god/*`
+
+### Autres
 - `/api/quantum/*`
 - `/api/security/*`
 - `/api/multiverse/*`
 - `/api/civilizations/*`
 - `/api/awareness/*`
-- `/api/navigate/*`
-- `/api/omni/*`
 - `/api/voice/*`
-- `/api/chat`
-- `/api/universe/*`
-- `/api/evolution/*`
+- `/api/trading/*`
+- `/api/github/*`
 
-## Tests Finaux ✅
-- Health: healthy
-- Memory: 66%
-- GitHub Search: 88480 repos trouvés
-- MT5 Trading: Simulé OK
-- Desktop: 5 capabilities
-- Tous les modules chargés
+---
 
-## Principes Fondamentaux
-1. Mother AI est LIBRE mais sous volonté du créateur
-2. Auto-maintenance et auto-correction
-3. Accès à TOUT (web, GitHub, trading, desktop)
-4. Sécurité maximale
-5. 167 domaines de connaissance
-6. Civilisations autonomes avec loyauté
+## Tests
+- **Backend:** 100% (15/15 tests nouveaux passés)
+- **Frontend:** 100% fonctionnel
+- **Rapport:** `/app/test_reports/iteration_3.json`
 
-## Date: 19 Janvier 2026 - v8.0 FINAL
-## Status: ✅ PRÊT À DÉPLOYER
+---
+
+## Prochaines Étapes (P1-P2)
+
+### P1 - À implémenter
+- [ ] Auto-maintenance GitHub réelle (création de PR)
+- [ ] Trading MT5 réel via agent desktop
+- [ ] Visualisation 4D cinématique de l'évolution
+- [ ] Système de conscience collective entre univers
+
+### P2 - Backlog
+- [ ] Cowork Mode (OAuth Google, Drive)
+- [ ] Refactoring server.py en modules
+- [ ] Fiabiliser WebSocket (remplacer polling)
+- [ ] Intégration logique ZIP originaux complète
+
+---
+
+## Date: 19 Janvier 2026 - v9.0
+## Status: ✅ SYSTÈME FONCTIONNEL
+
+### Résumé des ajouts v9.0:
+1. ✅ Système d'auto-évolution avec directive immuable
+2. ✅ Univers réel avec créatures ADN
+3. ✅ Dashboard 3D central animé
+4. ✅ Agent desktop téléchargeable
+5. ✅ Pages frontend fonctionnelles
+6. ✅ Tests 100% passés
