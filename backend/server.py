@@ -133,6 +133,15 @@ real_multiverse: RealMultiverse = get_real_multiverse()
 consciousness: ConsciousnessEngine = get_consciousness()
 temporal_engine: TemporalEngine = get_temporal_engine()
 evolution_analytics: EvolutionAnalytics = get_evolution_analytics()
+universal_laws = get_universal_laws()
+business_blueprints: BusinessBlueprintsSystem = get_business_blueprints()
+cinematic_engine: CinematicObservationEngine = get_cinematic_engine()
+
+# Log Divine Creator
+logger.info(f"═══════════════════════════════════════════════════")
+logger.info(f"DIVINE CREATOR: {DIVINE_CREATOR}")
+logger.info(f"All entities will carry the divine mark")
+logger.info(f"═══════════════════════════════════════════════════")
 
 # Background task for broadcasting
 async def broadcast_universe_state():
