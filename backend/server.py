@@ -1611,7 +1611,28 @@ async def websocket_endpoint(websocket: WebSocket):
         manager.disconnect(websocket)
 
 
+# ============= Desktop Agent Download =============
+
+from fastapi.responses import PlainTextResponse
+
+@api_router.get("/desktop/download-agent")
+async def download_desktop_agent():
+    """Télécharger le script de l'agent desktop Mother AI"""
+    code = generate_desktop_agent_installer()
+    
+    return PlainTextResponse(
+        content=code,
+        media_type="text/x-python",
+        headers={
+            "Content-Disposition": "attachment; filename=mother_ai_desktop_agent.py"
+        }
+    )
+
+
+# Include all routers
 app.include_router(api_router)
+app.include_router(evolution_router.router, prefix="/api")
+app.include_router(real_universe_router.router, prefix="/api")
 
 if __name__ == "__main__":
     import uvicorn
