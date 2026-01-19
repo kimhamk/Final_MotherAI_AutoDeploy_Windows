@@ -114,6 +114,10 @@ multiverse: MultiUniverseManager = get_multiverse()
 civilization_mgr: CivilizationManager = get_civilization_manager()
 global_awareness: GlobalAwarenessSystem = get_global_awareness()
 navigator: AutonomousNavigator = get_navigator()
+maintenance_sys: SelfMaintenanceSystem = get_maintenance_system()
+github_connector: GitHubConnector = get_github_connector()
+desktop_agent: DesktopAgent = get_desktop_agent()
+mt5_connector: MT5Connector = get_mt5_connector()
 
 # Background task for broadcasting
 async def broadcast_universe_state():
