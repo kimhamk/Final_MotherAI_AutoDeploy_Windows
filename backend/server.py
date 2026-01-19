@@ -108,6 +108,8 @@ quantum_core: VirtualQuantumCore = get_quantum_core()
 security_core: SecurityCore = get_security_core()
 multiverse: MultiUniverseManager = get_multiverse()
 civilization_mgr: CivilizationManager = get_civilization_manager()
+global_awareness: GlobalAwarenessSystem = get_global_awareness()
+navigator: AutonomousNavigator = get_navigator()
 
 # Background task for broadcasting
 async def broadcast_universe_state():
