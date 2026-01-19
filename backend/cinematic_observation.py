@@ -156,7 +156,7 @@ class NarrationGenerator:
             MomentType.DISCOVERY: [
                 f"Les savants de {entity_name} firent une découverte qui allait changer leur monde à jamais.",
                 f"Un éclair de génie traversa {entity_name} : {details.get('discovery', 'une révélation')} fut découvert.",
-                f"Ce jour-là, {entity_name} repoussa les frontières du possible en découvrant {details.get('discovery', 'l\\'inconnu')}."
+                f"Ce jour-là, {entity_name} repoussa les frontières du possible en découvrant {details.get('discovery', 'inconnu')}."
             ],
             MomentType.GOLDEN_AGE: [
                 f"L'âge d'or de {entity_name} commença, une ère de prospérité et d'harmonie sans précédent.",
