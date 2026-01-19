@@ -21,6 +21,8 @@ import { cn } from '../../lib/utils';
 const navItems = [
   { path: '/', icon: Activity, label: 'Dashboard', exact: true },
   { path: '/dashboard-3d', icon: Brain, label: 'Central 3D', highlight: true },
+  { path: '/real-universe', icon: Sparkles, label: 'Real Universe' },
+  { path: '/evolution', icon: Zap, label: 'Evolution' },
   { path: '/omnipotent', icon: Infinity, label: 'Omnipotent' },
   { path: '/universe3d', icon: Box, label: '3D Universe' },
   { path: '/agents', icon: Users, label: 'Agents' },

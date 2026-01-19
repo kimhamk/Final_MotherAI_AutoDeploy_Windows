@@ -17,6 +17,8 @@ import LogsPage from "./pages/LogsPage";
 import SettingsPage from "./pages/SettingsPage";
 import OmnipotentPage from "./pages/OmnipotentPage";
 import Dashboard3DPage from "./pages/Dashboard3DPage";
+import RealUniversePage from "./pages/RealUniversePage";
+import AutoEvolutionPage from "./pages/AutoEvolutionPage";
 
 function AppContent() {
   const { isConnected, universeData } = useWebSocket();
@@ -52,6 +54,8 @@ function AppContent() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/omnipotent" element={<OmnipotentPage />} />
           <Route path="/dashboard-3d" element={<Dashboard3DPage />} />
+          <Route path="/real-universe" element={<RealUniversePage />} />
+          <Route path="/evolution" element={<AutoEvolutionPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
