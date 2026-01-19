@@ -1327,6 +1327,80 @@ async def list_existential_domains():
     }
 
 
+# ============= Global Awareness & Navigation =============
+
+@api_router.get("/awareness/status")
+async def get_awareness_status():
+    """Get Mother AI global awareness status"""
+    return global_awareness.get_awareness_status()
+
+@api_router.get("/awareness/domains")
+async def get_all_universal_domains():
+    """Get ALL domains of existence (140+)"""
+    return {
+        "domains": get_all_domains(),
+        "total": len(UniversalDomain)
+    }
+
+@api_router.post("/awareness/scan")
+async def scan_for_info(topics: List[str] = []):
+    """Scan internet for new information"""
+    result = await global_awareness.scan_for_information(topics if topics else None)
+    return result
+
+@api_router.post("/awareness/ask")
+async def ask_mother_ai(question: str, use_web: bool = True):
+    """Ask Mother AI anything - she knows everything"""
+    result = await global_awareness.ask_about(question, use_web)
+    return result
+
+@api_router.post("/awareness/monitor/{domain}")
+async def monitor_domain(domain: str):
+    """Monitor a specific domain for updates"""
+    try:
+        domain_enum = UniversalDomain(domain)
+        result = await global_awareness.monitor_domain(domain_enum)
+        return result
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Unknown domain: {domain}")
+
+@api_router.get("/awareness/news")
+async def get_news_feed(domain: str = None, limit: int = Query(default=20)):
+    """Get news feed, optionally filtered by domain"""
+    return {"news": global_awareness.get_news_feed(domain, limit)}
+
+
+# --- Autonomous Navigation ---
+
+@api_router.post("/navigate/explore")
+async def explore_web(starting_url: str = None, depth: int = Query(default=2)):
+    """Explore internet from a starting point"""
+    result = await navigator.explore(starting_url, depth)
+    return result
+
+@api_router.post("/navigate/search-everywhere")
+async def search_everywhere(query: str):
+    """Search everywhere on internet"""
+    result = await navigator.search_everywhere(query)
+    return result
+
+@api_router.post("/navigate/fetch-analyze")
+async def fetch_and_analyze(url: str):
+    """Fetch URL and analyze with AI"""
+    result = await navigator.fetch_and_analyze(url)
+    return result
+
+@api_router.get("/navigate/history")
+async def get_navigation_history(limit: int = Query(default=50)):
+    """Get navigation history"""
+    return {"history": navigator.get_history(limit)}
+
+@api_router.get("/navigate/stats")
+async def get_navigation_stats():
+    """Get navigation statistics"""
+    return navigator.get_stats()
+
+
 # ============= WebSocket =============
 
 
