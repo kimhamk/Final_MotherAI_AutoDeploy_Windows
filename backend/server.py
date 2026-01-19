@@ -48,6 +48,10 @@ from global_awareness import (
     get_global_awareness, get_navigator, get_all_domains,
     GlobalAwarenessSystem, AutonomousNavigator, UniversalDomain
 )
+from self_maintenance import (
+    get_maintenance_system, get_github_connector, get_desktop_agent, get_mt5_connector,
+    SelfMaintenanceSystem, GitHubConnector, DesktopAgent, MT5Connector
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
