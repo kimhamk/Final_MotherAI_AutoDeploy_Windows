@@ -37,6 +37,8 @@ from orchestration import (
 from voice_engine import get_voice_engine, VoiceEngine, AVAILABLE_VOICES
 from web_search_engine import get_web_search_engine, WebSearchEngine
 from advanced_evolution import NanoAgent, EliteGroup, AdvancedGenes, get_evolution_manager
+from omnipotent_core import get_omnipotent_core, OmnipotentCore, TaskType as OmniTaskType
+from enhanced_web_search import get_enhanced_search, EnhancedWebSearch
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
