@@ -12,7 +12,8 @@ import {
   Zap,
   Clock,
   Sparkles,
-  Box
+  Box,
+  Shield
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -22,6 +23,7 @@ const navItems = [
   { path: '/agents', icon: Users, label: 'Agents' },
   { path: '/chat', icon: MessageSquare, label: 'Mother AI' },
   { path: '/intelligence', icon: Sparkles, label: 'Intelligence' },
+  { path: '/governance', icon: Shield, label: 'Gouvernance' },
   { path: '/timeline', icon: Clock, label: 'Timeline' },
   { path: '/projects', icon: FolderKanban, label: 'Projets' },
   { path: '/societies', icon: Building2, label: 'Sociétés' },
@@ -46,7 +48,7 @@ export function Sidebar({ isConnected }) {
               MOTHER AI
             </h1>
             <p className="text-[10px] font-mono text-cyan-400/70 uppercase tracking-widest">
-              Cognitive Core v2
+              Cognitive Core v3
             </p>
           </div>
         </div>

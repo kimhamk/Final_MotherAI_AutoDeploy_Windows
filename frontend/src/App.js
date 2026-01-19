@@ -9,6 +9,7 @@ import Universe3DPage from "./pages/Universe3DPage";
 import AgentsPage from "./pages/AgentsPage";
 import ChatPage from "./pages/ChatPage";
 import IntelligencePage from "./pages/IntelligencePage";
+import GovernancePage from "./pages/GovernancePage";
 import TimelinePage from "./pages/TimelinePage";
 import ProjectsPage from "./pages/ProjectsPage";
 import SocietiesPage from "./pages/SocietiesPage";
@@ -41,6 +42,7 @@ function AppContent() {
           <Route path="/agents" element={<AgentsPage />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/intelligence" element={<IntelligencePage />} />
+          <Route path="/governance" element={<GovernancePage />} />
           <Route path="/timeline" element={<TimelinePage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/societies" element={<SocietiesPage />} />
