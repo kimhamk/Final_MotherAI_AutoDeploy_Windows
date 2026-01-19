@@ -1,6 +1,6 @@
 """
 Mother AI - FastAPI Server
-Main API server with WebSocket support for real-time updates
+Complete API with Memory, Intelligence, and Multi-AI orchestration
 """
 from fastapi import FastAPI, APIRouter, WebSocket, WebSocketDisconnect, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,10 +20,13 @@ from models import (
     Project, ProjectCreate, ProjectStatus,
     Society, SocietyCreate,
     ChatMessage, ChatRequest, ChatResponse, ChatRole,
-    UniverseMetrics, UniverseSnapshot
+    UniverseMetrics
 )
+from memory_models import SnapshotType, AlertType
 from universe_engine import get_universe, reset_universe, Universe
 from mother_ai_engine import get_mother_ai, MotherAIEngine
+from memory_engine import MemoryEngine, set_memory_engine, get_memory_engine
+from intelligence_engine import IntelligenceEngine, set_intelligence_engine, get_intelligence_engine
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -63,24 +66,24 @@ class ConnectionManager:
                 await connection.send_json(message)
             except Exception:
                 disconnected.append(connection)
-        
         for conn in disconnected:
             self.disconnect(conn)
 
 manager = ConnectionManager()
 
-# Universe instance
+# Global instances
 universe: Universe = get_universe()
 mother_ai: MotherAIEngine = get_mother_ai(universe)
+memory_engine: Optional[MemoryEngine] = None
+intelligence_engine: Optional[IntelligenceEngine] = None
 
-# Background task for broadcasting universe state
+# Background task for broadcasting
 async def broadcast_universe_state():
-    """Periodically broadcast universe state to all connected clients"""
     while True:
         try:
             if universe.is_running() and manager.active_connections:
                 metrics = universe.get_metrics()
-                agents = universe.snapshot()[:100]  # Limit for performance
+                agents = universe.snapshot()[:100]
                 
                 await manager.broadcast({
                     "type": "universe_update",
@@ -93,12 +96,12 @@ async def broadcast_universe_state():
                 })
         except Exception as e:
             logger.error(f"Broadcast error: {e}")
-        
-        await asyncio.sleep(0.3)  # 3 updates per second
+        await asyncio.sleep(0.3)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
+    global memory_engine, intelligence_engine
+    
     logger.info("Starting Mother AI server...")
     
     # Initialize collections
@@ -106,10 +109,20 @@ async def lifespan(app: FastAPI):
     await db.events.create_index("timestamp")
     await db.chat_messages.create_index([("session_id", 1), ("timestamp", 1)])
     
+    # Initialize Memory Engine
+    memory_engine = MemoryEngine(db, universe)
+    set_memory_engine(memory_engine)
+    await memory_engine.initialize()
+    await memory_engine.start()
+    
+    # Initialize Intelligence Engine
+    intelligence_engine = IntelligenceEngine(universe, memory_engine)
+    set_intelligence_engine(intelligence_engine)
+    
     # Start universe simulation
     universe.start()
     
-    # Start background broadcaster
+    # Start broadcaster
     broadcast_task = asyncio.create_task(broadcast_universe_state())
     
     yield
@@ -117,17 +130,17 @@ async def lifespan(app: FastAPI):
     # Shutdown
     logger.info("Shutting down Mother AI server...")
     broadcast_task.cancel()
+    await memory_engine.stop()
     universe.stop()
     client.close()
 
 app = FastAPI(
     title="Mother AI API",
-    description="Central Cognitive Organism - Universe Simulation & AI Orchestration",
-    version="1.0.0",
+    description="Central Cognitive Organism - Universe Simulation, Memory & Intelligence",
+    version="2.0.0",
     lifespan=lifespan
 )
 
-# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -136,7 +149,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# API Router
 api_router = APIRouter(prefix="/api")
 
 
@@ -147,32 +159,31 @@ async def health_check():
     return {
         "status": "ok",
         "service": "Mother AI",
+        "version": "2.0.0",
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
-
 
 @api_router.get("/")
 async def root():
     return {
         "message": "Mother AI - Central Cognitive Organism",
-        "version": "1.0.0",
-        "universe_running": universe.is_running()
+        "version": "2.0.0",
+        "universe_running": universe.is_running(),
+        "memory_active": memory_engine is not None,
+        "intelligence_active": intelligence_engine is not None
     }
 
 
 # ============= Universe Control =============
 
-@api_router.get("/universe/metrics", response_model=Dict[str, Any])
+@api_router.get("/universe/metrics")
 async def get_universe_metrics():
-    """Get current universe metrics"""
     metrics = universe.get_metrics()
     metrics["is_running"] = universe.is_running()
     return metrics
 
-
 @api_router.get("/universe/snapshot")
 async def get_universe_snapshot(limit: int = Query(default=100, le=200)):
-    """Get current universe snapshot with agents"""
     agents = universe.snapshot()[:limit]
     metrics = universe.get_metrics()
     return {
@@ -182,38 +193,42 @@ async def get_universe_snapshot(limit: int = Query(default=100, le=200)):
         "is_running": universe.is_running()
     }
 
-
 @api_router.post("/universe/start")
 async def start_universe():
-    """Start universe simulation"""
     universe.start()
     await log_event(EventType.UNIVERSE_STARTED, {"tick": universe.tick})
+    if memory_engine:
+        await memory_engine.log_timeline_event("universe_started", "system", {"tick": universe.tick}, importance=8)
     return {"status": "started", "tick": universe.tick}
-
 
 @api_router.post("/universe/stop")
 async def stop_universe():
-    """Stop universe simulation"""
     universe.stop()
     await log_event(EventType.UNIVERSE_STOPPED, {"tick": universe.tick})
+    if memory_engine:
+        await memory_engine.log_timeline_event("universe_stopped", "system", {"tick": universe.tick}, importance=8)
     return {"status": "stopped", "tick": universe.tick}
-
 
 @api_router.post("/universe/reset")
 async def reset_universe_endpoint(count: int = Query(default=25, ge=1, le=100)):
-    """Reset universe with new agents"""
-    global universe, mother_ai
+    global universe, mother_ai, memory_engine, intelligence_engine
     universe.stop()
     universe = reset_universe(count)
     mother_ai = get_mother_ai(universe)
+    
+    if memory_engine:
+        memory_engine.universe = universe
+        await memory_engine.start_new_epoch(f"Reset_{datetime.now().strftime('%H%M%S')}", f"Universe reset with {count} agents")
+    
+    if intelligence_engine:
+        intelligence_engine.universe = universe
+    
     universe.start()
     await log_event(EventType.UNIVERSE_RESET, {"new_count": count})
     return {"status": "reset", "agents_count": count}
 
-
 @api_router.post("/universe/step")
 async def manual_step():
-    """Execute single simulation step"""
     result = universe.step()
     return result
 
@@ -221,44 +236,34 @@ async def manual_step():
 # ============= Agents =============
 
 @api_router.get("/agents")
-async def list_agents(
-    alive_only: bool = Query(default=True),
-    limit: int = Query(default=100, le=200)
-):
-    """List all agents"""
+async def list_agents(alive_only: bool = Query(default=True), limit: int = Query(default=100, le=200)):
     if alive_only:
         agents = universe.snapshot()[:limit]
     else:
         agents = universe.snapshot_all()[:limit]
     return {"agents": agents, "count": len(agents)}
 
-
 @api_router.get("/agents/{agent_id}")
 async def get_agent(agent_id: str):
-    """Get single agent by ID or marker"""
     agent = universe.find_by_marker(agent_id)
     if not agent:
         raise HTTPException(status_code=404, detail="Agent not found")
     return agent.to_dict()
 
-
 @api_router.post("/agents")
 async def create_agent(agent_data: AgentCreate):
-    """Manually create new agent"""
     traits = agent_data.traits.model_dump() if agent_data.traits else None
     position = agent_data.position.model_dump() if agent_data.position else None
-    
     agent = universe.add_agent(traits=traits, position=position)
     if agent_data.energy:
         agent.energy = agent_data.energy
-    
     await log_event(EventType.AGENT_BORN, {"agent_id": agent.id, "manual": True})
+    if memory_engine:
+        await memory_engine.log_timeline_event("agent_created", "agent", {"agent_id": agent.id}, agent_ids=[agent.id])
     return agent.to_dict()
-
 
 @api_router.patch("/agents/{agent_id}")
 async def update_agent(agent_id: str, updates: AgentUpdate):
-    """Update agent properties"""
     agent = universe.find_by_marker(agent_id)
     if not agent:
         raise HTTPException(status_code=404, detail="Agent not found")
@@ -267,8 +272,7 @@ async def update_agent(agent_id: str, updates: AgentUpdate):
     if updates.energy is not None:
         update_dict["energy"] = updates.energy
     if updates.traits:
-        traits = updates.traits.model_dump()
-        update_dict.update(traits)
+        update_dict.update(updates.traits.model_dump())
     if updates.position:
         pos = updates.position.model_dump()
         agent.x = pos.get("x", agent.x)
@@ -283,14 +287,11 @@ async def update_agent(agent_id: str, updates: AgentUpdate):
     await log_event(EventType.AGENT_MODIFIED, {"agent_id": agent_id, "updates": update_dict})
     return agent.to_dict()
 
-
 @api_router.delete("/agents/{agent_id}")
 async def delete_agent(agent_id: str):
-    """Kill an agent"""
     success = universe.remove_agent(agent_id)
     if not success:
         raise HTTPException(status_code=404, detail="Agent not found")
-    
     await log_event(EventType.AGENT_DIED, {"agent_id": agent_id, "manual": True})
     return {"status": "deleted", "agent_id": agent_id}
 
@@ -299,19 +300,11 @@ async def delete_agent(agent_id: str):
 
 @api_router.post("/chat", response_model=ChatResponse)
 async def chat_with_mother(request: ChatRequest):
-    """Chat with Mother AI"""
-    # Save user message
-    user_msg = ChatMessage(
-        role=ChatRole.USER,
-        content=request.message,
-        session_id=request.session_id
-    )
+    user_msg = ChatMessage(role=ChatRole.USER, content=request.message, session_id=request.session_id)
     await db.chat_messages.insert_one(user_msg.model_dump())
     
-    # Get response
     response = await mother_ai.respond(request.message)
     
-    # Save Mother response
     mother_msg = ChatMessage(
         role=ChatRole.MOTHER,
         content=response.get("reply", ""),
@@ -320,69 +313,257 @@ async def chat_with_mother(request: ChatRequest):
     )
     await db.chat_messages.insert_one(mother_msg.model_dump())
     
+    # Log decision if it was an LLM response
+    if memory_engine and response.get("command_type") == "llm_response":
+        await memory_engine.log_decision(
+            trigger="user_query",
+            input_data={"message": request.message},
+            analysis="Natural language query processed",
+            decision="Provided AI response",
+            reasoning="Used GPT-5.2 for natural language understanding",
+            confidence=0.8
+        )
+    
     return ChatResponse(
         reply=response.get("reply", ""),
         data=response.get("data"),
         command_type=response.get("command_type")
     )
 
-
 @api_router.get("/chat/history")
-async def get_chat_history(
-    session_id: str = Query(default="default"),
-    limit: int = Query(default=50, le=200)
-):
-    """Get chat history"""
-    messages = await db.chat_messages.find(
-        {"session_id": session_id},
-        {"_id": 0}
-    ).sort("timestamp", -1).limit(limit).to_list(limit)
-    
+async def get_chat_history(session_id: str = Query(default="default"), limit: int = Query(default=50, le=200)):
+    messages = await db.chat_messages.find({"session_id": session_id}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
     messages.reverse()
     return {"messages": messages, "session_id": session_id}
 
-
 @api_router.delete("/chat/history")
 async def clear_chat_history(session_id: str = Query(default="default")):
-    """Clear chat history"""
     result = await db.chat_messages.delete_many({"session_id": session_id})
     return {"deleted": result.deleted_count, "session_id": session_id}
+
+
+# ============= Memory & Timeline =============
+
+@api_router.get("/memory/stats")
+async def get_memory_stats():
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_memory_stats()
+
+@api_router.post("/memory/snapshot")
+async def create_snapshot(
+    label: str = Query(default=None),
+    notes: str = Query(default=None)
+):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    snapshot = await memory_engine.create_snapshot(SnapshotType.MANUAL, label, notes)
+    return {"id": snapshot.id, "tick": snapshot.tick, "label": label}
+
+@api_router.get("/memory/snapshots")
+async def list_snapshots(
+    limit: int = Query(default=50, le=200),
+    snapshot_type: str = Query(default=None)
+):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    stype = SnapshotType(snapshot_type) if snapshot_type else None
+    return await memory_engine.list_snapshots(limit=limit, snapshot_type=stype)
+
+@api_router.get("/memory/snapshots/{snapshot_id}")
+async def get_snapshot(snapshot_id: str):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    snapshot = await memory_engine.get_snapshot(snapshot_id)
+    if not snapshot:
+        raise HTTPException(status_code=404, detail="Snapshot not found")
+    return snapshot.model_dump()
+
+@api_router.get("/memory/timeline")
+async def get_timeline(
+    start_tick: int = Query(default=None),
+    end_tick: int = Query(default=None),
+    categories: str = Query(default=None),
+    min_importance: int = Query(default=None),
+    limit: int = Query(default=100, le=500)
+):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    cats = categories.split(",") if categories else None
+    return await memory_engine.get_timeline(start_tick, end_tick, cats, min_importance, limit)
+
+@api_router.get("/memory/epochs")
+async def get_epochs(limit: int = Query(default=20)):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_epochs(limit)
+
+@api_router.get("/memory/epochs/current")
+async def get_current_epoch():
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_current_epoch()
+
+@api_router.post("/memory/epochs")
+async def start_new_epoch(name: str = Query(...), description: str = Query(default="")):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    epoch = await memory_engine.start_new_epoch(name, description)
+    return epoch.model_dump()
+
+
+# ============= Replay =============
+
+@api_router.get("/replay/range")
+async def get_replay_range():
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_replay_range()
+
+@api_router.get("/replay/frame/{tick}")
+async def get_replay_frame(tick: int):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_replay_frame(tick)
+
+@api_router.post("/replay/session")
+async def create_replay_session(start_tick: int = Query(...), end_tick: int = Query(default=None)):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    session = await memory_engine.create_replay_session(start_tick, end_tick)
+    return session.model_dump()
+
+
+# ============= Alerts =============
+
+@api_router.get("/alerts")
+async def get_alerts(unresolved_only: bool = Query(default=True), limit: int = Query(default=50)):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_alerts(unresolved_only, limit)
+
+@api_router.post("/alerts/{alert_id}/acknowledge")
+async def acknowledge_alert(alert_id: str):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    success = await memory_engine.acknowledge_alert(alert_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    return {"status": "acknowledged"}
+
+@api_router.post("/alerts/{alert_id}/resolve")
+async def resolve_alert(alert_id: str, notes: str = Query(default=None)):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    success = await memory_engine.resolve_alert(alert_id, notes)
+    if not success:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    return {"status": "resolved"}
+
+
+# ============= Intelligence =============
+
+@api_router.post("/intelligence/analyze/population")
+async def analyze_population():
+    if not intelligence_engine:
+        raise HTTPException(status_code=503, detail="Intelligence engine not available")
+    return await intelligence_engine.analyze_population()
+
+@api_router.post("/intelligence/analyze/agent/{agent_id}")
+async def analyze_agent(agent_id: str):
+    if not intelligence_engine:
+        raise HTTPException(status_code=503, detail="Intelligence engine not available")
+    return await intelligence_engine.analyze_agent(agent_id)
+
+@api_router.post("/intelligence/patterns")
+async def detect_patterns():
+    if not intelligence_engine:
+        raise HTTPException(status_code=503, detail="Intelligence engine not available")
+    return await intelligence_engine.detect_patterns()
+
+@api_router.post("/intelligence/predict")
+async def predict_future(ticks_ahead: int = Query(default=100, ge=10, le=1000)):
+    if not intelligence_engine:
+        raise HTTPException(status_code=503, detail="Intelligence engine not available")
+    return await intelligence_engine.predict_future(ticks_ahead)
+
+@api_router.post("/intelligence/report")
+async def generate_report():
+    if not intelligence_engine:
+        raise HTTPException(status_code=503, detail="Intelligence engine not available")
+    return await intelligence_engine.generate_report()
+
+@api_router.post("/intelligence/ask")
+async def ask_intelligence(question: str = Query(...)):
+    if not intelligence_engine:
+        raise HTTPException(status_code=503, detail="Intelligence engine not available")
+    answer = await intelligence_engine.answer_question(question)
+    return {"question": question, "answer": answer}
+
+
+# ============= Semantic Memory =============
+
+@api_router.get("/memory/search")
+async def search_memory(
+    query: str = Query(default=None),
+    memory_type: str = Query(default=None),
+    tags: str = Query(default=None),
+    limit: int = Query(default=20)
+):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    tag_list = tags.split(",") if tags else None
+    return await memory_engine.search_memory(query, memory_type, tag_list, limit)
+
+@api_router.post("/memory/store")
+async def store_memory(
+    memory_type: str = Query(...),
+    title: str = Query(...),
+    content: str = Query(...),
+    importance: float = Query(default=0.5),
+    tags: str = Query(default=None)
+):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    tag_list = tags.split(",") if tags else None
+    memory = await memory_engine.store_memory(memory_type, title, content, importance, tag_list)
+    return memory.model_dump()
+
+
+# ============= Decisions Log =============
+
+@api_router.get("/decisions")
+async def get_decisions(limit: int = Query(default=50)):
+    if not memory_engine:
+        raise HTTPException(status_code=503, detail="Memory engine not available")
+    return await memory_engine.get_decisions(limit)
 
 
 # ============= Projects =============
 
 @api_router.get("/projects")
 async def list_projects():
-    """List all projects"""
     projects = await db.projects.find({}, {"_id": 0}).to_list(100)
     return {"projects": projects}
 
-
 @api_router.post("/projects")
 async def create_project(project: ProjectCreate):
-    """Create new project"""
-    proj = Project(
-        name=project.name,
-        description=project.description,
-        owner=project.owner
-    )
+    proj = Project(name=project.name, description=project.description, owner=project.owner)
     await db.projects.insert_one(proj.model_dump())
     await log_event(EventType.PROJECT_CREATED, {"project_id": proj.id, "name": proj.name})
+    if memory_engine:
+        await memory_engine.log_timeline_event("project_created", "project", {"name": proj.name}, importance=6)
     return proj.model_dump()
-
 
 @api_router.get("/projects/{project_id}")
 async def get_project(project_id: str):
-    """Get project by ID"""
     project = await db.projects.find_one({"id": project_id}, {"_id": 0})
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     return project
 
-
 @api_router.delete("/projects/{project_id}")
 async def delete_project(project_id: str):
-    """Delete project"""
     result = await db.projects.delete_one({"id": project_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -393,86 +574,54 @@ async def delete_project(project_id: str):
 
 @api_router.get("/societies")
 async def list_societies():
-    """List all societies"""
     societies = await db.societies.find({}, {"_id": 0}).to_list(100)
     return {"societies": societies}
 
-
 @api_router.post("/societies")
 async def create_society(society: SocietyCreate):
-    """Create new society"""
-    soc = Society(
-        name=society.name,
-        ethics=society.ethics,
-        description=society.description
-    )
+    soc = Society(name=society.name, ethics=society.ethics, description=society.description)
     await db.societies.insert_one(soc.model_dump())
     await log_event(EventType.SOCIETY_CREATED, {"society_id": soc.id, "name": soc.name})
+    if memory_engine:
+        await memory_engine.log_timeline_event("society_created", "society", {"name": soc.name}, importance=6)
     return soc.model_dump()
-
 
 @api_router.get("/societies/{society_id}")
 async def get_society(society_id: str):
-    """Get society by ID"""
     society = await db.societies.find_one({"id": society_id}, {"_id": 0})
     if not society:
         raise HTTPException(status_code=404, detail="Society not found")
     return society
 
-
 @api_router.post("/societies/{society_id}/members")
 async def add_society_member(society_id: str, agent_id: str = Query(...)):
-    """Add agent to society"""
     society = await db.societies.find_one({"id": society_id})
     if not society:
         raise HTTPException(status_code=404, detail="Society not found")
-    
     agent = universe.find_by_id(agent_id)
     if not agent:
         raise HTTPException(status_code=404, detail="Agent not found")
-    
-    # Update society
-    await db.societies.update_one(
-        {"id": society_id},
-        {"$addToSet": {"member_ids": agent_id}}
-    )
-    
-    # Update agent
+    await db.societies.update_one({"id": society_id}, {"$addToSet": {"member_ids": agent_id}})
     agent.society_id = society_id
-    
     return {"status": "added", "society_id": society_id, "agent_id": agent_id}
 
 
 # ============= Events / Logs =============
 
 async def log_event(event_type: EventType, data: Dict[str, Any], agent_id: str = None):
-    """Log an event to database"""
-    event = Event(
-        event_type=event_type,
-        tick=universe.tick,
-        data=data,
-        agent_id=agent_id
-    )
+    event = Event(event_type=event_type, tick=universe.tick, data=data, agent_id=agent_id)
     await db.events.insert_one(event.model_dump())
 
-
 @api_router.get("/events")
-async def get_events(
-    event_type: Optional[EventType] = None,
-    limit: int = Query(default=100, le=500)
-):
-    """Get event logs"""
+async def get_events(event_type: Optional[EventType] = None, limit: int = Query(default=100, le=500)):
     query = {}
     if event_type:
         query["event_type"] = event_type
-    
     events = await db.events.find(query, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
     return {"events": events}
 
-
 @api_router.delete("/events")
 async def clear_events():
-    """Clear all events"""
     result = await db.events.delete_many({})
     return {"deleted": result.deleted_count}
 
@@ -481,19 +630,13 @@ async def clear_events():
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    """WebSocket endpoint for real-time updates"""
     await manager.connect(websocket)
     try:
-        # Send initial state
         metrics = universe.get_metrics()
         agents = universe.snapshot()[:100]
         await websocket.send_json({
             "type": "initial",
-            "data": {
-                "metrics": metrics,
-                "agents": agents,
-                "is_running": universe.is_running()
-            }
+            "data": {"metrics": metrics, "agents": agents, "is_running": universe.is_running()}
         })
         
         while True:
@@ -501,22 +644,13 @@ async def websocket_endpoint(websocket: WebSocket):
                 data = await asyncio.wait_for(websocket.receive_text(), timeout=30)
                 message = json.loads(data)
                 
-                # Handle client commands via WebSocket
                 if message.get("type") == "command":
-                    cmd = message.get("command", "")
-                    response = await mother_ai.respond(cmd)
-                    await websocket.send_json({
-                        "type": "command_response",
-                        "data": response
-                    })
-                
+                    response = await mother_ai.respond(message.get("command", ""))
+                    await websocket.send_json({"type": "command_response", "data": response})
                 elif message.get("type") == "ping":
                     await websocket.send_json({"type": "pong"})
-                    
             except asyncio.TimeoutError:
-                # Send keepalive
                 await websocket.send_json({"type": "keepalive"})
-                
     except WebSocketDisconnect:
         manager.disconnect(websocket)
     except Exception as e:
@@ -524,9 +658,7 @@ async def websocket_endpoint(websocket: WebSocket):
         manager.disconnect(websocket)
 
 
-# Include router
 app.include_router(api_router)
-
 
 if __name__ == "__main__":
     import uvicorn
