@@ -165,7 +165,7 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
-    data: Optional[Dict[str, Any]] = None
+    data: Optional[Any] = None
     command_type: Optional[str] = None
 
 
