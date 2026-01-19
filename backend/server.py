@@ -127,6 +127,9 @@ desktop_agent: DesktopAgent = get_desktop_agent()
 mt5_connector: MT5Connector = get_mt5_connector()
 auto_evolution: AutoEvolutionEngine = get_auto_evolution()
 real_multiverse: RealMultiverse = get_real_multiverse()
+consciousness: ConsciousnessEngine = get_consciousness()
+temporal_engine: TemporalEngine = get_temporal_engine()
+evolution_analytics: EvolutionAnalytics = get_evolution_analytics()
 
 # Background task for broadcasting
 async def broadcast_universe_state():
