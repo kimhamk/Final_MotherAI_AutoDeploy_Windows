@@ -108,9 +108,9 @@ async def broadcast_universe_state():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global memory_engine, intelligence_engine
+    global memory_engine, intelligence_engine, router, autopilot, governance
     
-    logger.info("Starting Mother AI server...")
+    logger.info("Starting Mother AI server v3...")
     
     # Initialize collections
     await db.agents.create_index("id", unique=True)
@@ -127,6 +127,10 @@ async def lifespan(app: FastAPI):
     intelligence_engine = IntelligenceEngine(universe, memory_engine)
     set_intelligence_engine(intelligence_engine)
     
+    # Initialize Orchestration (Phase 4-6)
+    router, autopilot, governance = setup_orchestration(universe, memory_engine)
+    await autopilot.start()
+    
     # Start universe simulation
     universe.start()
     
@@ -138,14 +142,15 @@ async def lifespan(app: FastAPI):
     # Shutdown
     logger.info("Shutting down Mother AI server...")
     broadcast_task.cancel()
+    await autopilot.stop()
     await memory_engine.stop()
     universe.stop()
     client.close()
 
 app = FastAPI(
     title="Mother AI API",
-    description="Central Cognitive Organism - Universe Simulation, Memory & Intelligence",
-    version="2.0.0",
+    description="Central Cognitive Organism - Full System with Orchestration & Governance",
+    version="3.0.0",
     lifespan=lifespan
 )
 
