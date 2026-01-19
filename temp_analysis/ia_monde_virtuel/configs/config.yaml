@@ -1,0 +1,8 @@
+
+app:
+  name: Kimham AI
+  universe:
+    initial_agents: 25
+    step_interval_ms: 250
+logging:
+  level: INFO

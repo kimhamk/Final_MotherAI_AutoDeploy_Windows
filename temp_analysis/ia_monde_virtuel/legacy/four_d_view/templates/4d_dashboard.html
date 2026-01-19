@@ -1,0 +1,350 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>4D Superbrain Panorama</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body { background:#0e0f2a; color:#eee; font-family: Arial; }
+    .container { display:flex; gap:10px; }
+    .panel { flex:1; background:#1f2345; padding:12px; border-radius:8px; }
+    #timeSlider { width:100%; }
+    .lineage-node { stroke:#fff; stroke-width:1px; }
+    .lineage-link { stroke:#888; stroke-width:1px; }
+  </style>
+</head>
+<body>
+  <h1>4D Panorama: Nano-IA Evolution + Future Scenarios + Lineage</h1>
+  <div>
+    Time dilation slider: <input type="range" id="timeSlider" min="0" max="200" value="100" oninput="updateTime(this.value)">
+    <span id="timeLabel">Present</span>
+  </div>
+  <div class="container">
+<div class="panel" style="flex:1">
+  <h2>Planètes & Colonies</h2>
+  <div id="planets"></div>
+</div>
+<div class="panel" style="flex:1">
+  <h2>Expéditions</h2>
+  <div id="expeditions"></div>
+</div>
+<div class="panel" style="flex:1">
+  <h2>Artefacts émergents</h2>
+  <div id="artifacts"></div>
+</div>
+<div class="panel" style="flex:1">
+  <h2>Notifications</h2>
+  <div id="notifications"></div>
+</div>
+
+    <div class="panel" style="flex:2">
+<div class="panel" style="flex:2">
+  <h2>Agent Evolution</h2>
+  <div id="agents"></div>
+</div>
+<div class="panel" style="flex:1">
+  <h2>Language Evolution</h2>
+  <div id="language"></div>
+</div>
+<div class="panel" style="flex:2">
+  <h2>Evolution Events</h2>
+  <div id="events"></div>
+</div>
+
+      <h2>Future Scenarios</h2>
+      <div id="scenarios"></div>
+    </div>
+    <div class="panel" style="flex:1">
+      <h2>Prioritized Goals</h2>
+      <div id="priorities"></div>
+    </div>
+    <div class="panel" style="flex:2">
+      <h2>Nano-Agent Lineage</h2>
+      <svg id="lineage" width="500" height="400"></svg>
+    </div>
+  </div>
+  <script>
+    let timeFactor = 1;
+    function updateTime(val){
+      // no changes
+    }
+    
+      document.getElementById('timeLabel').innerText = val < 100 ? "Future x"+val : "Present";
+      timeFactor = val;
+      fetchAndRender();
+    }
+    async function fetchAndRender(){
+      const scenarios = await fetch('/api/4d/scenarios').then(r=>r.json());
+      const priorities = await fetch('/api/4d/priorities').then(r=>r.json());
+      const lineage = await fetch('/api/4d/lineage').then(r=>r.json());
+      const scDiv = document.getElementById('scenarios');
+      // speak high impact scenarios below
+
+      scDiv.innerHTML='';
+      scenarios.forEach(s=>{
+        const d = document.createElement('div');
+        d.innerHTML = `<div><strong>${s.scenario}</strong> P:${(s.combined_probability*100).toFixed(1)}% Impact:${s.expected_impact_score.toFixed(2)}</div>`;
+        scDiv.appendChild(d);
+      });
+      const prDiv=document.getElementById('priorities');
+      prDiv.innerHTML='';
+      priorities.forEach(p=>{
+        const d=document.createElement('div');
+        d.innerHTML=`<div>${p.title} (score ${p.priority_score.toFixed(2)})</div>`;
+        prDiv.appendChild(d);
+      });
+      // lineage graph
+      const svg=d3.select('#lineage');
+      svg.selectAll('*').remove();
+      const data=lineage;
+      const agents = Object.keys(data.agents || {});
+      const nodes = [];
+      agents.forEach(a=>{
+        nodes.push({id:a, type:'agent'});
+        (data.agents[a].jobs||[]).forEach(j=>{
+          nodes.push({id:j.job_id, type:'job'});
+          // link agent -> job
+        });
+      });
+      data.improvements.forEach(im=>{
+        nodes.push({id:im.job_id + '_imp_' + im.timestamp, type:'improvement', info:im});
+      });
+      // dedupe
+      const uniq = [];
+      const seen = new Set();
+      nodes.forEach(n=>{
+        if(!seen.has(n.id)){
+          uniq.push(n);
+          seen.add(n.id);
+        }
+      });
+      // build links
+      const links = [];
+      agents.forEach(a=>{
+        const agentJobs = (data.agents[a].jobs||[]);
+        agentJobs.forEach(j=>{
+          links.push({source:a, target:j.job_id});
+        });
+      });
+      data.improvements.forEach(im=>{
+        links.push({source:im.from_agent, target:im.job_id});
+      });
+      const simulation = d3.forceSimulation(uniq)
+                         .force('link', d3.forceLink(links).id(d=>d.id).distance(100))
+                         .force('charge', d3.forceManyBody().strength(-300))
+                         .force('center', d3.forceCenter(250,200));
+      const link = svg.append('g')
+                      .selectAll('line')
+                      .data(links)
+                      .enter()
+                      .append('line')
+                      .attr('class','lineage-link')
+                      .attr('stroke','#888');
+      const node = svg.append('g')
+                      .selectAll('circle')
+                      .data(uniq)
+                      .enter()
+                      .append('circle')
+                      .attr('r', d=> d.type==='agent'?15:8)
+                      .attr('fill', d=> d.type==='agent'?'#4af':'#fa4')
+                      .call(drag(simulation));
+      const label = svg.append('g')
+                      .selectAll('text')
+                      .data(uniq)
+                      .enter()
+                      .append('text')
+                      .text(d=>d.id.slice(0,6))
+                      .attr('font-size','10px')
+                      .attr('dx',12)
+                      .attr('dy',4)
+                      .attr('fill','#fff');
+
+      simulation.on('tick', ()=>{
+        link.attr('x1', d=>d.source.x)
+            .attr('y1', d=>d.source.y)
+            .attr('x2', d=>d.target.x)
+            .attr('y2', d=>d.target.y);
+        node.attr('cx', d=>d.x)
+            .attr('cy', d=>d.y);
+        label.attr('x', d=>d.x)
+             .attr('y', d=>d.y);
+      });
+
+      function drag(simulation){
+        function dragstarted(event,d){
+          if(!event.active) simulation.alphaTarget(0.3).restart();
+          d.fx = d.x; d.fy = d.y;
+        }
+        function dragged(event,d){
+          d.fx = event.x; d.fy = event.y;
+        }
+        function dragended(event,d){
+          if(!event.active) simulation.alphaTarget(0);
+          d.fx = null; d.fy = null;
+        }
+        return d3.drag()
+                 .on('start', dragstarted)
+                 .on('drag', dragged)
+                 .on('end', dragended);
+      }
+    }
+
+    
+setInterval(fetchAndRender, 5000);
+    
+let spoken = new Set();
+
+    fetchAndRender();
+  
+    // speech synthesis for high-impact scenarios
+    function speakAlerts(scenarios) {
+      if (!('speechSynthesis' in window)) return;
+      scenarios.filter(s => s.expected_impact_score > 0.5).forEach(s => {
+        const key = s.scenario;
+        if (!window.spokenSet) window.spokenSet = new Set();
+        if (!window.spokenSet.has(key)) {
+          const msg = new SpeechSynthesisUtterance("Alerte à fort impact : " + s.scenario + ". Probabilité " + (s.combined_probability*100).toFixed(1) + " pour cent.");
+          msg.rate = 1.0;
+          window.speechSynthesis.speak(msg);
+          window.spokenSet.add(key);
+        }
+      });
+    }
+    // wrap fetchAndRender to include speaking
+    const originalFetchAndRender = fetchAndRender;
+    fetchAndRender = async function() {
+      await originalFetchAndRender();
+      const sc = await fetch('/api/4d/scenarios').then(r=>r.json());
+      speakAlerts(sc);
+    };
+
+async function fetchAgents() {
+  const res = await fetch('/api/4d/agents');
+  const data = await res.json();
+  const container = document.getElementById('agents');
+  if (!container) return;
+  container.innerHTML = '';
+  Object.values(data).forEach(agent=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #555'; div.style.padding='6px'; div.style.margin='4px'; div.style.borderRadius='6px';
+    div.innerHTML = `<div><strong>${agent.agent_id}</strong> (${agent.specialty})</div>
+                      <div>Genes: ${JSON.stringify(agent.genes)}</div>
+                      <div>Status: ${agent.status}</div>
+                      <div>Children: ${agent.children.join(', ')}</div>`;
+    container.appendChild(div);
+  });
+}
+async function fetchLanguageEvolution() {
+  const res = await fetch('/api/4d/language_evolution');
+  const data = await res.json();
+  const container = document.getElementById('language');
+  if (!container) return;
+  container.innerHTML = '';
+  Object.entries(data).forEach(([aid, info])=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #4477aa'; div.style.padding='6px'; div.style.margin='4px'; div.style.borderRadius='6px';
+    div.innerHTML = `<div><strong>${aid}</strong></div>
+                     <div>Diversity estimate: ${info.diversity_estimate}</div>
+                     <div>Specialty: ${info.specialty}</div>
+                     <div>Status: ${info.status}</div>`;
+    container.appendChild(div);
+  });
+}
+async function fetchEvolutionEvents() {
+  const res = await fetch('/api/4d/evolution_events');
+  const data = await res.json();
+  const container = document.getElementById('events');
+  if (!container) return;
+  container.innerHTML = '';
+  data.slice(-20).forEach(e=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #aa4444'; div.style.padding='4px'; div.style.margin='3px'; div.style.borderRadius='4px';
+    div.innerHTML = `<div><em>${e.type}</em> @ ${new Date(e.timestamp*1000).toLocaleTimeString()}</div>
+                     <div>${JSON.stringify(e.payload)}</div>`;
+    container.appendChild(div);
+  });
+}
+// Extend existing fetchAndRender function to include these
+const originalFetchAndRender4D = fetchAndRender;
+fetchAndRender = async function() {
+  await originalFetchAndRender4D();
+  await fetchAgents();
+  await fetchLanguageEvolution();
+  await fetchEvolutionEvents();
+};
+setInterval(fetchAgents, 7000);
+setInterval(fetchLanguageEvolution, 7000);
+setInterval(fetchEvolutionEvents, 7000);
+
+async function fetchPlanets() {
+  const res = await fetch('/api/4d/planets');
+  const data = await res.json();
+  const container = document.getElementById('planets');
+  if (!container) return;
+  container.innerHTML = '';
+  Object.entries(data).forEach(([name, info]) => {
+    const div = document.createElement('div');
+    div.style.border='1px solid #66ccff'; div.style.padding='5px'; div.style.margin='4px';
+    div.innerHTML = `<div><strong>${name}</strong> (${info.type})</div>
+                     <div>Status: ${info.status}</div>
+                     <div>Last mission: ${info.last_mission}</div>
+                     <div>Energy flow: ${info.energy_flow.toFixed(2)}</div>`;
+    container.appendChild(div);
+  });
+}
+async function fetchExpeditions() {
+  const res = await fetch('/api/4d/notifications');
+  const data = await res.json();
+  const container = document.getElementById('expeditions');
+  if (!container) return;
+  container.innerHTML = '';
+  data.filter(n=>n.source==='expedition').forEach(e=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #ffaa44'; div.style.padding='4px'; div.style.margin='3px';
+    div.innerHTML = `<div>Scenario: ${e.scenario}</div>
+                     <div>Status: ${e.status}</div>`;
+    container.appendChild(div);
+  });
+}
+async function fetchArtifacts() {
+  const res = await fetch('/api/4d/artifacts');
+  const data = await res.json();
+  const container = document.getElementById('artifacts');
+  if (!container) return;
+  container.innerHTML = '';
+  data.slice(-10).forEach(a=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #44ff99'; div.style.padding='5px'; div.style.margin='3px';
+    div.innerHTML = `<div><strong>${a.name || a.id}</strong> (${a.type})</div>
+                     <div>Generated by: ${a.generated_by || a.description || 'elite'}</div>
+                     <div>Timestamp: ${new Date(a.timestamp*1000).toLocaleTimeString()}</div>`;
+    container.appendChild(div);
+  });
+}
+async function fetchNotifications() {
+  const res = await fetch('/api/4d/notifications');
+  const data = await res.json();
+  const container = document.getElementById('notifications');
+  if (!container) return;
+  container.innerHTML = '';
+  data.slice(-15).forEach(n=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #ff5588'; div.style.padding='4px'; div.style.margin='3px';
+    div.innerHTML = `<div><small>${n.source}</small> ${n.scenario || ''} ${n.status || ''}</div>`;
+    container.appendChild(div);
+  });
+}
+// hook into main fetch loop
+setInterval(fetchPlanets, 7000);
+setInterval(fetchExpeditions, 7000);
+setInterval(fetchArtifacts, 7000);
+setInterval(fetchNotifications, 7000);
+// initial
+fetchPlanets();
+fetchExpeditions();
+fetchArtifacts();
+fetchNotifications();
+</script>
+</body>
+</html>

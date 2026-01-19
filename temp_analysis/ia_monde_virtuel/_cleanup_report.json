@@ -1,0 +1,21 @@
+{
+  "cleaned_files": 1288,
+  "stubbed_files": 2,
+  "example_fixed": [
+    "legacy/manual_approval.py",
+    "legacy/privacy_tools.py",
+    "legacy/welcome_assistant.py",
+    "legacy/rule_engine.py",
+    "legacy/__init__.py",
+    "legacy/Grand_Unified_Extended_final/integration.py",
+    "legacy/Grand_Unified_Extended_final/__init__.py",
+    "legacy/Grand_Unified_Extended_final/Kimham_Full_OneClick_Unified/Kimham_GameWorld_Extension/manual_approval.py",
+    "legacy/Grand_Unified_Extended_final/Kimham_Full_OneClick_Unified/Kimham_GameWorld_Extension/__init__.py",
+    "legacy/Grand_Unified_Extended_final/Kimham_Full_OneClick_Unified/Kimham_GameWorld_Extension/audit_ui/audit_app.py"
+  ],
+  "example_stubbed": [
+    "legacy/digital_brain/prioritization.py",
+    "legacy/virtual_quantum_core/quantum_agent_manager.py"
+  ],
+  "compile_ok_after_cleanup": true
+}

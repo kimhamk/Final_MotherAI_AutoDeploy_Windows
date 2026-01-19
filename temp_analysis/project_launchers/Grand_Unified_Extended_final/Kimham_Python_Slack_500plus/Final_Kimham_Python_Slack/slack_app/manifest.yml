@@ -1,0 +1,18 @@
+display_information:
+  name: Kimham Approval Bot
+  description: Slash command for approving suggestions
+  background_color: "#222222"
+features:
+  slash_commands:
+    - name: approve
+      description: Approve a suggestion by ID
+      usage_hint: "[suggestion_id]"
+      command: /approve
+oauth_config:
+  redirect_urls: []
+  scopes:
+    bot: [commands]
+settings:
+  event_subscriptions:
+    request_url: https://your-domain/slack/events
+    bot_events: []

@@ -1,0 +1,58 @@
+
+scenario_id: gravity_energy_mission
+title: "Expédition Zeta : conversion gravitationnelle en énergie"
+description: |
+  Simulation sur la planète Zeta utilisant des fluctuations du champ gravitationnel
+  (alimentées par données réelles/modélisées) pour tester une nouvelle forme d'énergie.
+  Deux analystes, un optimizer et un defender mènent l'expédition. Si la rentabilité
+  simulée dépasse 0.9, les modèles sont fusionnés en un agent “Synthétiseur Gravité-Énergie”
+  et une extension vers la colonie lunaire est proposée. Les résultats sont archivés et
+  la croyance correspondante mise à jour.
+
+parameters:
+  planet: "Zeta"
+  time_dilation_factor: 10000
+  energy_model:
+    base_type: "gravitational_fluctuation_resonance"
+    coupling_coefficient: 0.85
+    mutation_rate: 0.03
+    cost_factor: 1.0
+
+agents_involved:
+  - id: agent_0
+    role: data_analyst
+  - id: agent_1
+    role: data_analyst
+  - id: agent_2
+    role: optimizer
+  - id: agent_3
+    role: defender
+
+phases:
+  - name: exploration
+    objectives:
+      - "Collecter et filtrer les données de fluctuations gravitationnelles de Zeta"
+      - "Identifier les modes de résonance exploitables"
+    triggers:
+      - type: "time"
+        after_seconds: 5
+
+  - name: synthesis
+    prerequisites: ["exploration"]
+    objectives:
+      - "Configurer le résonateur gravitationnel hybride"
+      - "Simuler la production énergétique et estimer le rendement"
+    success_threshold:
+      energy_output_ratio: 0.9
+
+  - name: fusion
+    prerequisites: ["synthesis"]
+    objectives:
+      - "Fusionner les modèles des agents performants en un agent composite"
+      - "Créer l'agent 'Synthétiseur Gravité-Énergie'"
+
+  - name: propagation
+    prerequisites: ["fusion"]
+    objectives:
+      - "Proposer l'adaptation du modèle à la colonie lunaire"
+      - "Archiver les artefacts et mettre à jour la croyance 'gravity_energy_model_viable'"

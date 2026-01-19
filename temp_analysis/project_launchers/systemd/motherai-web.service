@@ -1,0 +1,17 @@
+
+[Unit]
+Description=MotherAI Web/API/Voice Stack
+After=network.target
+
+[Service]
+Type=simple
+User=YOURUSER
+WorkingDirectory=/mnt/data/kimham_final_update
+ExecStart=/bin/bash -lc 'source venv/bin/activate && ./start_all_integrated.sh'
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:logs/webstack.log
+StandardError=append:logs/webstack.err
+
+[Install]
+WantedBy=multi-user.target

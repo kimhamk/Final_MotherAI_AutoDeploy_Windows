@@ -1,0 +1,25 @@
+
+<!doctype html>
+<html>
+<head><title>MotherAI Voice Interface</title></head>
+<body>
+  <h1>MotherAI Voice/Text Interface</h1>
+  <div>
+    <input id="msg" placeholder="Ask MotherAI..." style="width:300px;">
+    <button onclick="send()">Send</button>
+  </div>
+  <pre id="out"></pre>
+  <script>
+    async function send(){
+      const msg = document.getElementById('msg').value;
+      const res = await fetch('/chat', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({message: msg})
+      });
+      const j=await res.json();
+      document.getElementById('out').innerText = JSON.stringify(j,null,2);
+    }
+  </script>
+</body>
+</html>

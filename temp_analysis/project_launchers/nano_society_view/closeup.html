@@ -1,0 +1,104 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Nano-IA Society Close-up</title>
+  <style>
+    body{margin:0; background:#0a0a1f; color:#fff; font-family: Arial;}
+    #overlay {position:absolute; top:10px; left:10px; z-index:10; background:rgba(0,0,0,0.5); padding:10px; border-radius:8px;}
+    canvas {display:block;}
+    .agent {position:absolute; width:10px; height:10px; border-radius:50%; background:#0f9;}
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div><strong>Mini-univers Nano-IA Society (time dilation 1min = 10000 years)</strong></div>
+    <div>Epoch: <span id="epochLabel">Primitive</span></div>
+    <div>Speed Factor: <input id="speed" type="range" min="1" max="100" value="100" oninput="updateSpeed(this.value)"> <span id="speedVal">100x</span></div>
+  </div>
+  <canvas id="scene"></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+  <script>
+    const canvas = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0a0a1f, 0.02);
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 5, 15);
+    const light = new THREE.PointLight(0x99ccff, 1.5);
+    light.position.set(5,10,5);
+    scene.add(light);
+    // Nano agents as evolving points
+    let agents = [];
+    const EPOCHS = ['Primitive', 'Agricultural', 'Industrial', 'Digital', 'Futuristic'];
+    let currentEpoch = 0;
+    const maxEpoch = EPOCHS.length - 1;
+    function createAgents(n){
+      for(let i=0;i<n;i++){
+        const geo = new THREE.SphereGeometry(0.2);
+        const mat = new THREE.MeshStandardMaterial({color:0x44ff88});
+        const m = new THREE.Mesh(geo, mat);
+        m.userData.birth = performance.now();
+        m.userData.stage = 0;
+        m.position.set((Math.random()-0.5)*10, Math.random()*3, (Math.random()-0.5)*10);
+        scene.add(m);
+        agents.push(m);
+      }
+    }
+    createAgents(50);
+
+    // Evolution logic: agents gradually progress through epochs based on time and speed factor
+    let timeScale = 10000; // 1 minute local -> 10000 years mini
+    function updateAgents(delta){
+      // Determine progression threshold
+      agents.forEach(a=>{
+        // simple: every few seconds, bump stage based on speed
+        const age = performance.now() - a.userData.birth;
+        const normalized = Math.min(1, age / (5000 / (document.getElementById('speed').value/10)));
+        let stage = Math.floor(normalized * (EPOCHS.length));
+        if(stage > maxEpoch) stage = maxEpoch;
+        a.userData.stage = stage;
+        // change color per epoch
+        const colors = [0x44ff88, 0xffdd44, 0x44aaff, 0xff44cc, 0xffff66];
+        a.material.color.setHex(colors[stage]);
+        // scale for maturity
+        const scale = 0.5 + stage * 0.3;
+        a.scale.setScalar(scale);
+      });
+      // Epoch label picks majority
+      const counts = {};
+      agents.forEach(a=>{
+        counts[a.userData.stage] = (counts[a.userData.stage]||0)+1;
+      });
+      let dominant = currentEpoch;
+      let maxc = 0;
+      for(const k in counts){
+        if(counts[k] > maxc){ maxc=counts[k]; dominant=parseInt(k);}
+      }
+      document.getElementById('epochLabel').innerText = EPOCHS[dominant];
+    }
+
+    let last = performance.now();
+    function animate(){
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const delta = now - last;
+      last = now;
+      updateAgents(delta);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    function updateSpeed(v){
+      document.getElementById('speedVal').innerText = v + "x";
+    }
+    window.addEventListener('resize', ()=>{
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

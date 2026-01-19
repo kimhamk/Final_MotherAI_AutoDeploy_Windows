@@ -1,0 +1,67 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Adaptive Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#1e1e1e; color:#f0f0f0; }
+    .section { border:1px solid #444; padding:10px; margin:10px; border-radius:6px; }
+    h2 { margin-top:0; }
+    .prompt { background:#2b2b2b; padding:5px; margin:5px; border-radius:4px; }
+    .deal { background:#272; padding:5px; margin:5px; border-radius:4px; }
+    pre { background:#111; padding:5px; }
+  </style>
+</head>
+<body>
+  <h1>Adaptive Core Dashboard</h1>
+  <div class="section">
+    <h2>Historique récent</h2>
+    {% for e in recent %}
+      <div><strong>[{{e.type}}] {{e.role}}:</strong> {{e.content}}</div>
+    {% endfor %}
+  </div>
+  <div class="section">
+    <h2>Suggestions de prompts</h2>
+    <form id="goal-form">
+      <input type="text" name="goal" id="goal" placeholder="Ex: lancer un produit digital" style="width:60%;">
+      <button type="submit">Générer</button>
+    </form>
+    <div id="prompts">
+      {% for p in prompts %}
+        <div class="prompt">{{p}}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="section">
+    <h2>Top bonnes affaires</h2>
+    {% for d in deals %}
+      <div class="deal">
+        <div><strong>{{d.title}}</strong> sur {{d.source}}</div>
+        <div>Prix: {{d.price}} (normal: {{d.normal_price}}) économies: {{d.savings}} score: {{d.score}}</div>
+        <div><a href="{{d.url}}" target="_blank" style="color:#0f0;">Voir</a></div>
+      </div>
+    {% endfor %}
+  </div>
+  <script>
+    document.getElementById("goal-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const goal = document.getElementById("goal").value;
+      const res = await fetch('/suggest', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({goal})
+      });
+      const data = await res.json();
+      const promptsDiv = document.getElementById("prompts");
+      promptsDiv.innerHTML = '';
+      data.prompts.forEach(p => {
+        const d = document.createElement('div');
+        d.className='prompt';
+        d.innerText=p;
+        promptsDiv.appendChild(d);
+      });
+    });
+  </script>
+</body>
+</html>

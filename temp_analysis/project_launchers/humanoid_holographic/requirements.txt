@@ -1,0 +1,4 @@
+
+flask
+pyttsx3
+# whisper can be installed optionally: openai-whisper

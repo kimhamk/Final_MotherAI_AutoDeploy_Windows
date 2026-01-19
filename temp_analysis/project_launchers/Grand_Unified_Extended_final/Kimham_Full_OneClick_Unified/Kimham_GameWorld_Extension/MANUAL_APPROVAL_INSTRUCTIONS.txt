@@ -1,0 +1,10 @@
+
+== Manual Approval (without Slack) ==
+The system expects a suggestion JSON at learning_pipeline/meta_suggestion.json.
+To approve it manually you can:
+ 1. Use the audit UI (http://localhost:5010) and press Approve.
+ 2. Or POST to /manual_approve if running manual_approval.py; it will create the approval file automatically.
+ 3. Approvals appear in approvals/pr_approvals/<pr_id>.approved
+
+Auto-update pipeline will then detect the approved suggestion and apply it.
+

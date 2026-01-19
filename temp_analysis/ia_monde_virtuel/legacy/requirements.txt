@@ -1,0 +1,13 @@
+
+flask
+flask_socketio
+flask_cors
+pyttsx3
+requests
+opencv-python
+open3d
+aiortc
+pyautogui
+python-dotenv
+
+textblob

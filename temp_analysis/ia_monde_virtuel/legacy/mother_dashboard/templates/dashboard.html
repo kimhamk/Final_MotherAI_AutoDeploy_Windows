@@ -1,0 +1,113 @@
+
+<!doctype html>
+<html>
+<head>
+  <title>MotherAI Dashboard</title>
+  <style>
+    body { background: #0f111a; color: #e6e6ff; font-family: Arial, sans-serif; margin:0; }
+    .container { display:flex; flex-wrap: wrap; padding:10px; gap:10px; }
+    .panel { background: #1f223a; border-radius:8px; padding:12px; flex:1 1 300px; min-width:280px; }
+    .title { font-size:1.2em; margin-bottom:6px; }
+    .small { font-size:0.85em; color:#aaa; }
+    #chatBox { height:250px; overflow:auto; background:#0d0f24; padding:8px; border:1px solid #444; border-radius:6px; }
+    .input { width:100%; padding:8px; border-radius:4px; border:1px solid #555; background:#1e203f; color:#fff; }
+    button { padding:6px 12px; border:none; border-radius:4px; background:#4e5cff; color:#fff; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1 style="margin:10px;">MotherAI Command & Oversight Hub</h1>
+  <div class="container">
+    <div class="panel" id="agentsPanel">
+      <div class="title">Nano-Agents</div>
+      <div class="small">Liste des agents actifs et leurs états</div>
+      <div id="agentsList"></div>
+    </div>
+    <div class="panel" id="societiesPanel">
+      <div class="title">Sociétés</div>
+      <div class="small">Gérer les sociétés, éthiques et membres</div>
+      <div id="societiesList"></div>
+      <div>
+        <input id="newSocietyName" placeholder="Nom société" style="width:40%;"/>
+        <input id="newSocietyEthics" placeholder="Éthique comma separated" style="width:50%;"/>
+        <button onclick="createSociety()">Créer</button>
+      </div>
+    </div>
+    <div class="panel" id="projectsPanel">
+      <div class="title">Projets</div>
+      <div class="small">Créer et suivre les projets autonomes</div>
+      <div id="projectsList"></div>
+      <div>
+        <input id="newProjectName" placeholder="Nom projet" style="width:30%;"/>
+        <input id="newProjectOwner" placeholder="Propriétaire (marker)" style="width:30%;"/>
+        <input id="newProjectDesc" placeholder="Description" style="width:30%;"/>
+        <button onclick="createProject()">Créer</button>
+      </div>
+    </div>
+    <div class="panel" id="chatPanel">
+      <div class="title">Parler à MotherAI</div>
+      <div class="small">Commande naturelle, gestion, requêtes, modifications</div>
+      <div id="chatBox"></div>
+      <div style="margin-top:6px;">
+        <input id="chatInput" class="input" placeholder="Ex: list agents" onkeydown="if(event.key==='Enter') sendQuery()"/>
+        <button onclick="sendQuery()">Envoyer</button>
+      </div>
+    </div>
+    <div class="panel" id="auditPanel">
+      <div class="title">Audit & Backup</div>
+      <div class="small">Etat des sociétés, projets, sauvegardes</div>
+      <pre id="auditInfo" style="max-height:220px; overflow:auto;"></pre>
+      <button onclick="backup()">Sauvegarder</button>
+    </div>
+  </div>
+  <script>
+    async function refresh() {
+      // agents
+      let res=await fetch('/api/agents');
+      let agents=await res.json();
+      let list=agents.map(a=>`<div><b>\${a.marker}</b> Agg:\${a.aggressiveness.toFixed(2)} Coop:\${a.cooperativeness.toFixed(2)} Energy:\${a.energy.toFixed(2)}</div>`).join('');
+      document.getElementById('agentsList').innerHTML=list;
+      // societies
+      res=await fetch('/api/societies');
+      let soc=await res.json();
+      let html=Object.entries(soc).map(([k,v])=>`<div><b>\${k}</b> Ethics:\${v.ethics} Members:\${v.members.join(', ')}</div>`).join('');
+      document.getElementById('societiesList').innerHTML=html;
+      // projects
+      res=await fetch('/api/projects');
+      let projs=await res.json();
+      let ph=Object.entries(projs).map(([k,v])=>`<div><b>\${k}</b> Owner:\${v.owner} Status:\${v.status}</div>`).join('');
+      document.getElementById('projectsList').innerHTML=ph;
+      // audit
+      res=await fetch('/audit');
+      let audit=await res.json();
+      document.getElementById('auditInfo').innerText=JSON.stringify(audit,null,2);
+    }
+    async function createSociety(){
+      let name=document.getElementById('newSocietyName').value;
+      let ethics=document.getElementById('newSocietyEthics').value.split(',').map(s=>s.trim());
+      await fetch('/api/create_society', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, ethics})});
+      refresh();
+    }
+    async function createProject(){
+      let name=document.getElementById('newProjectName').value;
+      let owner=document.getElementById('newProjectOwner').value;
+      let desc=document.getElementById('newProjectDesc').value;
+      await fetch('/api/create_project', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, owner, description:desc})});
+      refresh();
+    }
+    async function sendQuery(){
+      let q=document.getElementById('chatInput').value;
+      if(!q) return;
+      let res=await fetch('/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({query:q})});
+      let r=await res.json();
+      let box=document.getElementById('chatBox');
+      box.innerHTML += '<div><b>Vous:</b> '+q+'</div>';
+      box.innerHTML += '<div><b>MotherAI:</b> '+r.reply+'</div>';
+      if(r.data) box.innerHTML += '<div style="font-size:0.7em; color:#ccc;">'+JSON.stringify(r.data,null,2)+'</div>';
+      box.scrollTop=box.scrollHeight;
+      document.getElementById('chatInput').value='';
+    }
+    setInterval(refresh,2000);
+    refresh();
+  </script>
+</body>
+</html>

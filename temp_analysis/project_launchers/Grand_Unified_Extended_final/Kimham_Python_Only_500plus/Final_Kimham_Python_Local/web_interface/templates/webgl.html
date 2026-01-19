@@ -1,0 +1,4 @@
+<!doctype html><html><head><title>4D Mini Universe</title></head><body><h1>Universe View</h1><div id='info'></div><script>
+async function fetchData(){ const r=await fetch('/api/agents'); const d=await r.json(); document.getElementById('info').innerText=JSON.stringify(d.slice(-1)[0]); }
+setInterval(fetchData,1000);
+</script></body></html>

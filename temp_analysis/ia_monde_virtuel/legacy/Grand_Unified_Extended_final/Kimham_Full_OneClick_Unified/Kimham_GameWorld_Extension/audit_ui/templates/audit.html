@@ -1,0 +1,27 @@
+
+<!doctype html>
+<html>
+<head><title>Audit & Lineage Dashboard</title></head>
+<body>
+  <h1>Audit & Lineage</h1>
+  <h2>Pending Suggestion</h2>
+  {% if pending %}
+    <div>
+      <p><strong>ID:</strong> {{ pending.id }}</p>
+      <pre>{{ pending.suggestion | tojson(indent=2) }}</pre>
+      <form action="/approve" method="post">
+        <input type="hidden" name="pr_id" value="{{ pending.id }}"/>
+        <button type="submit">Approve</button>
+      </form>
+    </div>
+  {% else %}
+    <p>No pending suggestion.</p>
+  {% endif %}
+  <h2>Applied Patches</h2>
+  <ul>
+    {% for p in applied %}
+      <li><code>{{ p }}</code></li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

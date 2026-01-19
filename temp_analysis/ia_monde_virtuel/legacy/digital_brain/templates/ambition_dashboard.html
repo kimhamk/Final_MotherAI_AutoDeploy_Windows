@@ -1,0 +1,69 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ambition Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f0f1f; color: #eee; }
+    .goal { border: 1px solid #444; padding: 10px; margin: 8px; border-radius:6px; }
+    .status { font-weight: bold; }
+    .controls { margin-top:5px; }
+  </style>
+</head>
+<body>
+  <h1>Ambition Dashboard</h1>
+  <div id="goals"></div>
+  <button onclick="addGoal()">Ajouter un objectif</button>
+  <script>
+    async function fetchGoals() {
+      const res = await fetch('/api/goals');
+      const goals = await res.json();
+      const container = document.getElementById('goals');
+      container.innerHTML = '';
+      goals.forEach(g => {
+        const div = document.createElement('div');
+        div.className='goal';
+        div.innerHTML = '<div><strong>' + g.title + '</strong> (' + g.ambition_level + ')</div>' +
+                        '<div>Origine: ' + g.origin + '</div>' +
+                        '<div>Description: ' + g.description + '</div>' +
+                        '<div class="status">Statut: ' + g.status + '</div>' +
+                        '<div class="controls">' +
+                        '<button onclick="updateStatus(\''+g.id+'\',\'in_progress\')">En cours</button>' +
+                        '<button onclick="updateStatus(\''+g.id+'\',\'completed\')">Terminé</button>' +
+                        '<button onclick="deleteGoal(\''+g.id+'\')">Supprimer</button>' +
+                        '</div>';
+        container.appendChild(div);
+      });
+    }
+    async function addGoal() {
+      const title = prompt('Titre de l\'objectif');
+      if (!title) return;
+      const data = {
+        id: crypto.randomUUID(),
+        title,
+        description: 'Nouveau objectif',
+        ambition_level: 0.7,
+        origin: 'auto',
+        status: 'pending',
+        created_at: Date.now()
+      };
+      await fetch('/api/goals', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+      fetchGoals();
+    }
+    async function updateStatus(id,status) {
+      const res = await fetch('/api/goals');
+      const goals = await res.json();
+      const goal = goals.find(g=>g.id===id);
+      goal.status = status;
+      await fetch('/api/goals', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(goal)});
+      fetchGoals();
+    }
+    async function deleteGoal(id) {
+      await fetch('/api/goals', {method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id})});
+      fetchGoals();
+    }
+    fetchGoals();
+  </script>
+</body>
+</html>

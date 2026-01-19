@@ -1,0 +1,6 @@
+
+pytest>=7.4
+flake8>=6.1
+black>=24.1.0
+mypy>=1.8
+types-PyYAML>=6.0.12

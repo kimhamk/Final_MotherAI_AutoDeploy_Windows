@@ -1,0 +1,92 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>4D Nano-IA GameWorld</title>
+  <style>body { margin:0; overflow:hidden; font-family: Arial; } #ui {position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.5); padding:10px; color:white; z-index:10;} #info{margin-top:8px;}</style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="ui">
+    <div>Time dimension: <input type="range" id="timeSlider" min="0" max="100" value="100"/></div>
+    <div><button onclick="injectMutation()">Inject Mutation</button> <button onclick="freeze()">Toggle Freeze</button></div>
+    <div id="info">Agents: 0</div>
+  </div>
+  <div id="canvas"></div>
+  <script>
+    let scene, camera, renderer, controls;
+    let agents = [];
+    let frozen = false;
+    let selectedMarker = null;
+    let currentTimeIndex = 0;
+    let history = []; // time series from server
+    const maxHistory = 200;
+    function init() {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+      renderer = new THREE.WebGLRenderer({antialias:true});
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      camera.position.z = 3;
+      window.addEventListener('resize', onResize);
+      fetchData();
+      setInterval(fetchData, 1000);
+      animate();
+      document.getElementById('timeSlider').addEventListener('input', e => {
+          currentTimeIndex = e.target.value;
+          drawAgents();
+      });
+    }
+    function onResize() {
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    async function fetchData() {
+      if (frozen) return;
+      try {
+        const res = await fetch('/api/universe_snapshot?limit=100');
+        const data = await res.json();
+        history.push(data);
+        if (history.length > maxHistory) history.shift();
+        currentTimeIndex = history.length-1;
+        document.getElementById('timeSlider').max = history.length-1;
+        drawAgents();
+        document.getElementById('info').innerText = `Agents: ${data.length}`;
+      } catch (e) {
+        console.warn('Fetch error', e);
+      }
+    }
+    function drawAgents() {
+      // clear previous
+      while(scene.children.length > 0){ scene.remove(scene.children[0]); }
+      // choose snapshot
+      const snapshot = history[Math.min(currentTimeIndex, history.length-1)] || [];
+      snapshot.forEach(a => {
+        const geometry = new THREE.SphereGeometry(0.05 + a.energy * 0.02, 16, 16);
+        const color = a.aggressiveness > a.cooperativeness ? 0xff5555 : 0x55ff55;
+        const material = new THREE.MeshBasicMaterial({color: color, transparent:true, opacity:0.8});
+        const sphere = new THREE.Mesh(geometry, material);
+        sphere.position.set(a.position[0]*2-1, a.position[1]*2-1, a.position[2]*2-1);
+        sphere.userData = a;
+        scene.add(sphere);
+      });
+    }
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    function injectMutation() {
+      fetch('/control/mutate', {method:'POST'});
+    }
+    function freeze() {
+      frozen = !frozen;
+    }
+    init();
+  </script>
+</body>
+</html>

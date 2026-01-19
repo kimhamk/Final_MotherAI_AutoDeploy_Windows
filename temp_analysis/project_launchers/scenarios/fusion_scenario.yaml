@@ -1,0 +1,23 @@
+
+scenario_id: emergent_hybrid_architect
+title: "Fusion créative : création d'un architecte prédictif"
+description: |
+  Fusionner un 'data_analyst' et un 'optimizer' pour créer un nouvel agent capable de générer
+  de nouveaux modèles d'énergie en combinant prédiction et optimisation adaptative.
+
+parameters:
+  fusion_type: "predictive_architecture"
+
+agents_involved:
+  - id: agent_0
+    role: data_analyst
+  - id: agent_2
+    role: optimizer
+
+phases:
+  - name: fusion
+    objectives:
+      - "Fusionner les deux agents"
+      - "Tester la nouvelle architecture prédictive"
+    success_threshold:
+      performance_gain: 1.2

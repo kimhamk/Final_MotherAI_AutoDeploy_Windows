@@ -1,0 +1,22 @@
+
+incident_playbook:
+  - name: unauthorized_access
+    description: Detect suspicious login + privilege escalation attempt.
+    trigger:
+      - event: failed_login
+      - event: unexpected_privilege_change
+    actions:
+      - notify: admin
+      - isolate_source_ip: true
+      - increase_logging: true
+      - suggest_password_reset: true
+
+  - name: data_exfiltration
+    description: Large data movement to external host.
+    trigger:
+      - event: large_upload
+      - event: unusual_destination
+    actions:
+      - throttle_connection: true
+      - create_forensic_snapshot: true
+      - alert: security_team

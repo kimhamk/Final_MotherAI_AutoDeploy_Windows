@@ -1,0 +1,69 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }} — Dashboard</title>
+  <style>
+    body { background: #0f111a; color: #e6e6ff; font-family: Inter, ui-sans-serif, system-ui, Arial, sans-serif; margin:0; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background:#15182a; border-bottom:1px solid #232642; }
+    h1 { margin:0; font-size:1.1rem; letter-spacing:0.4px; }
+    main { padding: 12px 16px; display:grid; grid-template-columns: 360px 1fr; gap: 16px; }
+    .panel { background:#1b1f36; border: 1px solid #2a2e50; border-radius: 12px; padding: 12px; }
+    .muted { color:#aab; font-size: 0.9rem; }
+    .list { max-height: 60vh; overflow:auto; }
+    .agent { display:flex; justify-content:space-between; padding: 8px 10px; border-bottom:1px dashed #2a2e50; }
+    .agent:last-child { border-bottom: 0; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+    input, button, textarea { background:#0f111a; color:#fff; border:1px solid #2a2e50; border-radius: 8px; padding:8px 10px; }
+    button { cursor: pointer; }
+    .row { display:flex; gap: 8px; align-items:center; }
+    .dense { display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌐 {{ app_name }}</h1>
+    <span class="muted">Health: <code id="health">checking…</code></span>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="row" style="justify-content: space-between; align-items:center">
+        <strong>Agents</strong>
+        <button onclick="reloadAgents()">Reload</button>
+      </div>
+      <div id="agents" class="list mono muted">loading…</div>
+    
+      <hr/>
+      <div class="row">
+        <select id="legacySelector" style="flex:1"></select>
+        <button onclick="runLegacy()">Run legacy</button>
+      </div>
+      <pre id="legacyOut" class="mono muted">Legacy not run.</pre>
+    
+    </section>
+    <section class="panel">
+      <div class="row">
+        <input id="marker" placeholder="agent marker or id" style="flex: 1" />
+        <button onclick="loadAgent()">Load</button>
+      </div>
+      <pre id="detail" class="mono muted">No agent loaded.</pre>
+      <hr/>
+      <div class="row">
+        <input id="updField" placeholder="field (e.g. cooperativeness)" style="flex: 1" />
+        <input id="updValue" placeholder="value (e.g. 0.8)" style="width: 160px" />
+        <button onclick="patchAgent()">Update</button>
+      </div>
+      <hr/>
+      <div class="row">
+        <input id="chatMsg" placeholder="try: list agents" style="flex:1" />
+        <button onclick="sendChat()">Ask</button>
+      </div>
+      <pre id="chatOut" class="mono muted">Chat idle.</pre>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

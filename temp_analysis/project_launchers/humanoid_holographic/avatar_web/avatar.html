@@ -1,0 +1,77 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Avatar Holographique MotherAI</title>
+  <style>
+    body { margin:0; overflow:hidden; background:#000; color:#fff; font-family: Arial, sans-serif; }
+    #overlay { position:absolute; top:10px; left:10px; z-index:10; background:rgba(0,0,0,0.6); padding:10px; border-radius:8px; }
+    canvas { position:absolute; top:0; left:0; }
+    video { position:absolute; top:0; left:0; transform: scaleX(-1); width:640px; height:480px; }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div><strong>Chat avec MotherAI :</strong></div>
+    <input id="input" placeholder="Dis quelque chose..." style="width:300px;" />
+    <button onclick="send()">Envoyer</button>
+    <div id="log" style="white-space: pre-wrap; max-height:200px; overflow:auto;"></div>
+  </div>
+  <video id="video" autoplay playsinline></video>
+  <canvas id="three-canvas"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    const video = document.getElementById("video");
+    navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(stream => {
+      video.srcObject = stream;
+    });
+    const canvas = document.getElementById("three-canvas");
+    const renderer = new THREE.WebGLRenderer({canvas, alpha:true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 100);
+    camera.position.z = 2;
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    const geometry = new THREE.SphereGeometry(0.5, 32, 32);
+    const material = new THREE.MeshBasicMaterial({color:0x00ffcc});
+    const head = new THREE.Mesh(geometry, material);
+    scene.add(head);
+    let speaking = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const scale = speaking ? 1 + 0.1 * Math.sin(Date.now()/100) : 1;
+      head.scale.set(scale, scale, scale);
+      renderer.render(scene, camera);
+    }
+    animate();
+    async function send() {
+      const input = document.getElementById("input");
+      const text = input.value;
+      input.value = "";
+      log("Vous: " + text);
+      const res = await fetch("/api/motherai/talk", {
+        method:"POST",
+        body: new URLSearchParams({instruction:text})
+      });
+      const data = await res.json();
+      const response = data.response || "Pas de réponse";
+      log("MotherAI: " + response);
+      speak(response);
+    }
+    function log(msg) {
+      const l = document.getElementById("log");
+      l.innerText = msg + "\n" + l.innerText;
+    }
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      speaking = true;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.onend = () => { speaking = false; };
+      window.speechSynthesis.speak(utter);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+
+<!doctype html>
+<html>
+<head>
+  <title>Audit & Lineage</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#111; color:#eee; }
+    .box { background:#222; padding:10px; margin:10px; border-radius:6px; }
+    pre { background:#000; padding:8px; border-radius:4px; overflow: auto; }
+    button { padding:10px; margin:5px; }
+  </style>
+</head>
+<body>
+  <h1>Audit & Lineage Dashboard</h1>
+  <div class="box">
+    <h2>Current Suggestion</h2>
+    {% if suggestion %}
+      <p><strong>PR ID:</strong> {{ pr_id }}</p>
+      <pre>{{ suggestion | tojson(indent=2) }}</pre>
+      <p>Approved: {{ 'Yes' if approved else 'No' }}</p>
+      {% if not approved %}
+        <form method="post" action="/approve"><button type="submit">Approve Suggestion</button></form>
+      {% endif %}
+    {% else %}
+      <p>No suggestion available yet.</p>
+    {% endif %}
+  </div>
+  <div class="box">
+    <h2>Patch History (latest 50)</h2>
+    {% for line in history %}
+      <div><code>{{ line }}</code></div>
+    {% endfor %}
+  </div>
+</body>
+</html>

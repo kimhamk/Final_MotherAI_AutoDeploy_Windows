@@ -1,0 +1,7 @@
+{
+  "exists_legacy": false,
+  "legacy_file_count": 0,
+  "legacy_py_count": 0,
+  "requirements_txt": "\nFlask>=3.0,<4.0\ngunicorn>=21.2\nscikit-learn>=1.3\nPyYAML>=6.0\nrequests>=2.31\n",
+  "compile_ok": true
+}

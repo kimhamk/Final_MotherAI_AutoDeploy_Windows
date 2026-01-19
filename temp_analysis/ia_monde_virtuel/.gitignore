@@ -1,0 +1,38 @@
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+.env
+.venv
+venv/
+env/
+.build/
+dist/
+.eggs/
+*.egg-info/
+.coverage
+htmlcov/
+.cache/
+.mypy_cache/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Data & artifacts
+logs/
+*.tar.gz
+*.zip
+*.db
+
+# Node (if any UI later)
+node_modules/

@@ -1,0 +1,17 @@
+
+[Unit]
+Description=MotherAI Welcome Assistant
+After=network.target
+
+[Service]
+Type=simple
+User=YOURUSER
+WorkingDirectory=/mnt/data/kimham_final_update
+ExecStart=/bin/bash -lc 'source venv/bin/activate && python welcome_assistant.py'
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:logs/welcome.log
+StandardError=append:logs/welcome.err
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+{
+  "launchers": [
+    "legacy.digital_brain.prioritization",
+    "legacy.humanoid_holographic.edge_agent.edge_agent",
+    "legacy.virtual_quantum_core.generate_signed_update",
+    "legacy.virtual_quantum_core.quantum_agent_manager"
+  ]
+}

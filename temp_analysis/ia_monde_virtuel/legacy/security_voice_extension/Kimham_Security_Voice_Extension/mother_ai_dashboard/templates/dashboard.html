@@ -1,0 +1,31 @@
+
+<!doctype html>
+<html>
+<head><title>MotherAI Dashboard</title></head>
+<body>
+  <h1>MotherAI Command Center</h1>
+  <div>
+    <h2>Chat with MotherAI</h2>
+    <input id="msg" placeholder="Ask..." style="width:300px;"><button onclick="send()">Send</button>
+    <pre id="out"></pre>
+  </div>
+  <div>
+    <h2>Incidents</h2>
+    <div id="inc"></div>
+  </div>
+  <script>
+    async function send(){
+      const msg=document.getElementById('msg').value;
+      const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+      const j=await res.json();
+      document.getElementById('out').innerText=JSON.stringify(j,null,2);
+    }
+    async function loadInc(){
+      const r=await fetch('/api/incident');
+      const d=await r.json();
+      document.getElementById('inc').innerText=JSON.stringify(d,null,2);
+    }
+    loadInc();
+  </script>
+</body>
+</html>

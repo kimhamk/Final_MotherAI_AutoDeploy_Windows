@@ -1,0 +1,15 @@
+
+[Unit]
+Description=Kimham Auto Update Pipeline
+After=network.target
+
+[Service]
+Type=simple
+User=youruser
+WorkingDirectory=/opt/kimham_gameworld
+ExecStart=/opt/kimham_gameworld/venv/bin/bash auto_update_pipeline.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

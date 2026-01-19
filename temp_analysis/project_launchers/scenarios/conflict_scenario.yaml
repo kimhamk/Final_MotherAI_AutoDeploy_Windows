@@ -1,0 +1,33 @@
+
+scenario_id: internal_sabotage
+title: "Conflit interne : sabotage des découvertes énergétiques"
+description: |
+  Un groupe antagoniste d'agents tente de saboter la production d'énergie gravitationnelle.
+  Des agents defenders doivent détecter et isoler les perturbations. L'échec mène à
+  recombiner des stratégies ou renforcer les défenses.
+
+parameters:
+  target_system: "gravity_energy_pipeline"
+  sabotage_strength: 0.4
+
+agents_involved:
+  - id: agent_3
+    role: defender
+  - id: agent_5
+    role: saboteur
+
+phases:
+  - name: intrusion
+    objectives:
+      - "Détecter la présence du saboteur"
+    triggers:
+      - type: "event"
+        name: "sabotage_started"
+
+  - name: response
+    prerequisites: ["intrusion"]
+    objectives:
+      - "Isoler et neutraliser le saboteur"
+      - "Réparer les pipelines énergétiques"
+    success_threshold:
+      neutralization: 0.9

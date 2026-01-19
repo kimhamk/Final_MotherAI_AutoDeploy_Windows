@@ -1,0 +1,1 @@
+web: PYTHONPATH=.:legacy gunicorn mother_dashboard.app:app

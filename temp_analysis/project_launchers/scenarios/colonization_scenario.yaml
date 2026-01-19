@@ -1,0 +1,43 @@
+
+scenario_id: lunar_colonization_support
+title: "Support à la colonie lunaire via l'énergie gravitationnelle"
+description: |
+  Utiliser le modèle validé de conversion gravitationnelle pour fournir de l'énergie à la colonie lunaire.
+  Déployer un agent 'Synthétiseur Gravité-Énergie' et des optimiseurs pour adapter le flux énergétique
+  au réseau lunaire. Si la stabilité dépasse 0.85, créer un nouveau sous-agent 'Régulateur Lunaire'.
+
+parameters:
+  colony: "Lunaire"
+  energy_model:
+    base_type: "adapted_gravity_energy"
+    stability_threshold: 0.85
+    distribution_efficiency: 0.9
+
+agents_involved:
+  - id: Synthétiseur_Gravite_Energie
+    role: synthesizer
+  - id: agent_4
+    role: optimizer
+
+phases:
+  - name: deployment
+    objectives:
+      - "Déployer le Synthétiseur Gravité-Énergie sur la colonie"
+      - "Configurer l'adaptation énergétique"
+    triggers:
+      - type: "time"
+        after_seconds: 3
+
+  - name: stabilization
+    prerequisites: ["deployment"]
+    objectives:
+      - "Mesurer la stabilité du flux"
+      - "Ajuster la distribution"
+    success_threshold:
+      stability: 0.85
+
+  - name: upgrade
+    prerequisites: ["stabilization"]
+    objectives:
+      - "Créer l'agent 'Régulateur Lunaire'"
+      - "Archiver le modèle de distribution"

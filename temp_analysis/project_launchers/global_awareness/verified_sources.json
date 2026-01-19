@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Reuters",
+    "type": "rss",
+    "url": "https://www.reuters.com/tools/rss",
+    "reliability": 0.97,
+    "signature": "stub",
+    "description": "Global news agency, business and world news."
+  },
+  {
+    "name": "Associated Press",
+    "type": "rss",
+    "url": "https://apnews.com/hub/business?outputType=xml",
+    "reliability": 0.95,
+    "signature": "stub",
+    "description": "Trusted wire service with broad coverage."
+  },
+  {
+    "name": "Bloomberg",
+    "type": "rss",
+    "url": "https://www.bloomberg.com/feed/podcast/etf-report.xml",
+    "reliability": 0.92,
+    "signature": "stub",
+    "description": "Financial news and markets."
+  },
+  {
+    "name": "World Bank News",
+    "type": "rss",
+    "url": "https://www.worldbank.org/en/news/featured",
+    "reliability": 0.9,
+    "signature": "stub",
+    "description": "Development and economic data."
+  },
+  {
+    "name": "IMF News",
+    "type": "rss",
+    "url": "https://www.imf.org/en/News/Articles/2021/09/28/rss-feeds",
+    "reliability": 0.9,
+    "signature": "stub",
+    "description": "International monetary policy and reports."
+  },
+  {
+    "name": "Bank of Canada Releases",
+    "type": "rss",
+    "url": "https://www.bankofcanada.ca/2023/01/feed/",
+    "reliability": 0.95,
+    "signature": "stub",
+    "description": "Official monetary policy from Bank of Canada."
+  },
+  {
+    "name": "Federal Reserve News",
+    "type": "rss",
+    "url": "https://www.federalreserve.gov/feeds/press_feed.xml",
+    "reliability": 0.96,
+    "signature": "stub",
+    "description": "US central bank official statements."
+  },
+  {
+    "name": "European Central Bank",
+    "type": "rss",
+    "url": "https://www.ecb.europa.eu/rss/fxref-euro.xml",
+    "reliability": 0.94,
+    "signature": "stub",
+    "description": "Eurozone monetary updates."
+  }
+]
