@@ -100,6 +100,10 @@ voice_engine: VoiceEngine = get_voice_engine()
 web_search_engine: WebSearchEngine = get_web_search_engine()
 omnipotent_core: OmnipotentCore = get_omnipotent_core()
 enhanced_search: EnhancedWebSearch = get_enhanced_search()
+quantum_core: VirtualQuantumCore = get_quantum_core()
+security_core: SecurityCore = get_security_core()
+multiverse: MultiUniverseManager = get_multiverse()
+civilization_mgr: CivilizationManager = get_civilization_manager()
 
 # Background task for broadcasting
 async def broadcast_universe_state():
