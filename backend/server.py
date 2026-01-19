@@ -1131,7 +1131,198 @@ async def enhanced_search_history(limit: int = Query(default=20)):
     return {"history": enhanced_search.get_history(limit)}
 
 
+# ============= ULTRON SYSTEM - Quantum, Security, Multiverse, Civilizations =============
+
+# --- Quantum Core ---
+
+class QuantumJobRequest(BaseModel):
+    circuit_description: str
+    num_qubits: int = 8
+    shots: int = 1000
+
+class QuantumOptimizeRequest(BaseModel):
+    variables: int = 4
+    iterations: int = 100
+    objective: str = "minimize"
+
+@api_router.get("/quantum/state")
+async def get_quantum_state():
+    """Get quantum core state"""
+    return quantum_core.get_state()
+
+@api_router.post("/quantum/submit")
+async def submit_quantum_job(request: QuantumJobRequest):
+    """Submit a quantum circuit job"""
+    job_id = quantum_core.submit_circuit(
+        request.circuit_description,
+        request.num_qubits,
+        request.shots
+    )
+    return {"job_id": job_id, "status": "submitted"}
+
+@api_router.get("/quantum/job/{job_id}")
+async def get_quantum_job(job_id: str):
+    """Get quantum job result"""
+    result = quantum_core.get_job_result(job_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return result
+
+@api_router.post("/quantum/optimize")
+async def quantum_optimize(request: QuantumOptimizeRequest):
+    """Run quantum optimization"""
+    result = quantum_core.quantum_optimize({
+        'variables': request.variables,
+        'iterations': request.iterations
+    })
+    return result
+
+@api_router.get("/quantum/random")
+async def quantum_random(bits: int = Query(default=64, le=128)):
+    """Generate quantum random number"""
+    return {"random": quantum_core.quantum_random(bits), "bits": bits}
+
+
+# --- Security Core ---
+
+@api_router.get("/security/stats")
+async def get_security_stats():
+    """Get security statistics"""
+    return security_core.get_stats()
+
+@api_router.get("/security/events")
+async def get_security_events(
+    limit: int = Query(default=50),
+    include_neutralized: bool = Query(default=True)
+):
+    """Get security events"""
+    return {"events": security_core.get_events(limit, include_neutralized)}
+
+@api_router.post("/security/neutralize/{event_id}")
+async def neutralize_threat(event_id: str, action: str = Query(default="block")):
+    """Neutralize a security threat"""
+    success = security_core.neutralize_threat(event_id, action)
+    return {"success": success, "event_id": event_id, "action": action}
+
+@api_router.post("/security/scan")
+async def scan_activity(agent_id: str, action: str, data: Dict[str, Any] = {}):
+    """Scan activity for threats"""
+    event = security_core.scan_activity(agent_id, action, data)
+    if event:
+        return {"threat_detected": True, "event": event.__dict__}
+    return {"threat_detected": False}
+
+
+# --- Multiverse ---
+
+class CreateUniverseRequest(BaseModel):
+    owner_id: str
+    name: str
+    initial_resources: float = 100.0
+
+@api_router.get("/multiverse/list")
+async def list_universes():
+    """List all universes"""
+    return {"universes": multiverse.list_universes(), "count": len(multiverse.universes)}
+
+@api_router.post("/multiverse/create")
+async def create_universe(request: CreateUniverseRequest):
+    """Create a new universe"""
+    universe = multiverse.create_universe(
+        request.owner_id,
+        request.name,
+        request.initial_resources
+    )
+    return {"success": True, "universe": universe.__dict__}
+
+@api_router.get("/multiverse/{universe_id}")
+async def get_universe_details(universe_id: str):
+    """Get universe details"""
+    univ = multiverse.get_universe(universe_id)
+    if not univ:
+        raise HTTPException(status_code=404, detail="Universe not found")
+    return univ.__dict__
+
+@api_router.post("/multiverse/{universe_id}/evolve")
+async def evolve_universe(universe_id: str):
+    """Evolve a universe"""
+    result = multiverse.evolve_universe(universe_id)
+    return result
+
+@api_router.post("/multiverse/transfer")
+async def transfer_resources(from_id: str, to_id: str, amount: float):
+    """Transfer resources between universes"""
+    success = multiverse.transfer_between_universes(from_id, to_id, amount)
+    return {"success": success}
+
+
+# --- Civilizations ---
+
+class FoundCivilizationRequest(BaseModel):
+    name: str
+    founder_id: str
+    universe_id: str
+    government_type: str = "autonomous"
+
+@api_router.get("/civilizations/list")
+async def list_civilizations():
+    """List all civilizations"""
+    return {"civilizations": civilization_mgr.list_civilizations()}
+
+@api_router.post("/civilizations/found")
+async def found_civilization(request: FoundCivilizationRequest):
+    """Found a new civilization"""
+    civ = civilization_mgr.found_civilization(
+        request.name,
+        request.founder_id,
+        request.universe_id,
+        request.government_type
+    )
+    return {"success": True, "civilization": civ.__dict__}
+
+@api_router.get("/civilizations/{civ_id}")
+async def get_civilization(civ_id: str):
+    """Get civilization details"""
+    civ = civilization_mgr.get_civilization(civ_id)
+    if not civ:
+        raise HTTPException(status_code=404, detail="Civilization not found")
+    return civ
+
+@api_router.post("/civilizations/{civ_id}/join")
+async def join_civilization(civ_id: str, agent_id: str):
+    """Join a civilization"""
+    success = civilization_mgr.join_civilization(civ_id, agent_id)
+    return {"success": success}
+
+@api_router.post("/civilizations/{civ_id}/develop")
+async def develop_civilization_tech(civ_id: str, research_points: float = Query(default=10.0)):
+    """Develop civilization technology"""
+    result = civilization_mgr.develop_technology(civ_id, research_points)
+    return result
+
+@api_router.post("/civilizations/{civ_id}/evolve")
+async def evolve_civilization(civ_id: str):
+    """Evolve a civilization"""
+    result = civilization_mgr.evolve_civilization(civ_id)
+    return result
+
+
+# --- Existential Domains ---
+
+@api_router.get("/domains/list")
+async def list_existential_domains():
+    """List all existential domains"""
+    return {
+        "domains": [
+            {"id": d.value, "name": d.name.replace("_", " ").title()}
+            for d in ExistentialDomain
+        ],
+        "count": len(ExistentialDomain)
+    }
+
+
 # ============= WebSocket =============
+
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
