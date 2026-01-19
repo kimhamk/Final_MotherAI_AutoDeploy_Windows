@@ -122,6 +122,8 @@ maintenance_sys: SelfMaintenanceSystem = get_maintenance_system()
 github_connector: GitHubConnector = get_github_connector()
 desktop_agent: DesktopAgent = get_desktop_agent()
 mt5_connector: MT5Connector = get_mt5_connector()
+auto_evolution: AutoEvolutionEngine = get_auto_evolution()
+real_multiverse: RealMultiverse = get_real_multiverse()
 
 # Background task for broadcasting
 async def broadcast_universe_state():
