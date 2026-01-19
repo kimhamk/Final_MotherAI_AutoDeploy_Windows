@@ -16,6 +16,7 @@ import SocietiesPage from "./pages/SocietiesPage";
 import LogsPage from "./pages/LogsPage";
 import SettingsPage from "./pages/SettingsPage";
 import OmnipotentPage from "./pages/OmnipotentPage";
+import Dashboard3DPage from "./pages/Dashboard3DPage";
 
 function AppContent() {
   const { isConnected, universeData } = useWebSocket();
@@ -50,6 +51,7 @@ function AppContent() {
           <Route path="/logs" element={<LogsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/omnipotent" element={<OmnipotentPage />} />
+          <Route path="/dashboard-3d" element={<Dashboard3DPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
