@@ -241,6 +241,158 @@ class MotherAITester:
         self.run_test("Get Agent Events", "GET", "events", 200, 
                      params={"event_type": "agent_born", "limit": 10})
 
+    def test_memory_endpoints(self):
+        """Test memory and timeline endpoints"""
+        print("\n" + "="*50)
+        print("🧠 TESTING MEMORY & TIMELINE ENDPOINTS")
+        print("="*50)
+        
+        # Memory stats
+        self.run_test("Memory Stats", "GET", "memory/stats", 200)
+        
+        # Create snapshot
+        success, snapshot = self.run_test("Create Snapshot", "POST", "memory/snapshot", 200, 
+                                        params={"label": "Test Snapshot", "notes": "Automated test"})
+        
+        # List snapshots
+        self.run_test("List Snapshots", "GET", "memory/snapshots", 200, params={"limit": 10})
+        
+        # Get timeline
+        self.run_test("Get Timeline", "GET", "memory/timeline", 200, params={"limit": 20})
+        
+        # Get epochs
+        self.run_test("Get Epochs", "GET", "memory/epochs", 200, params={"limit": 10})
+        
+        # Get current epoch
+        self.run_test("Get Current Epoch", "GET", "memory/epochs/current", 200)
+        
+        # Search memory
+        self.run_test("Search Memory", "GET", "memory/search", 200, 
+                     params={"query": "test", "limit": 10})
+        
+        # Store memory
+        memory_data = {
+            "memory_type": "observation",
+            "title": "Test Memory",
+            "content": "This is a test memory entry",
+            "importance": 0.7,
+            "tags": "test,automated"
+        }
+        self.run_test("Store Memory", "POST", "memory/store", 200, params=memory_data)
+
+    def test_intelligence_endpoints(self):
+        """Test intelligence analysis endpoints"""
+        print("\n" + "="*50)
+        print("🔬 TESTING INTELLIGENCE ENDPOINTS")
+        print("="*50)
+        
+        # Analyze population
+        success, analysis = self.run_test("Analyze Population", "POST", "intelligence/analyze/population", 200)
+        if success:
+            print(f"   Population analysis completed")
+        
+        # Detect patterns
+        self.run_test("Detect Patterns", "POST", "intelligence/patterns", 200)
+        
+        # Predict future
+        self.run_test("Predict Future", "POST", "intelligence/predict", 200, params={"ticks_ahead": 50})
+        
+        # Generate report
+        self.run_test("Generate Intelligence Report", "POST", "intelligence/report", 200)
+        
+        # Ask intelligence question
+        self.run_test("Ask Intelligence", "POST", "intelligence/ask", 200, 
+                     params={"question": "What is the current state of the population?"})
+
+    def test_orchestration_endpoints(self):
+        """Test multi-AI orchestration endpoints"""
+        print("\n" + "="*50)
+        print("🎭 TESTING ORCHESTRATION ENDPOINTS")
+        print("="*50)
+        
+        # Get orchestration stats
+        success, stats = self.run_test("Orchestration Stats", "GET", "orchestration/stats", 200)
+        if success:
+            print(f"   Orchestration stats retrieved")
+            if 'agents' in stats:
+                for role, agent in stats['agents'].items():
+                    print(f"   {role}: {agent.get('provider', 'unknown')}/{agent.get('model', 'unknown')} - {'ACTIVE' if agent.get('initialized') else 'OFFLINE'}")
+        
+        # Route task
+        task_data = {
+            "task_type": "summary",
+            "prompt": "Summarize the current universe state",
+        }
+        self.run_test("Route Task", "POST", "orchestration/route", 200, params=task_data)
+        
+        # Get consensus
+        consensus_data = {
+            "prompt": "What is the best strategy for population growth?",
+            "require_auditor": False
+        }
+        self.run_test("Get Consensus", "POST", "orchestration/consensus", 200, params=consensus_data)
+        
+        # Get auto reports
+        self.run_test("Get Auto Reports", "GET", "orchestration/auto-reports", 200, params={"limit": 10})
+
+    def test_governance_endpoints(self):
+        """Test governance and intervention endpoints"""
+        print("\n" + "="*50)
+        print("🏛️ TESTING GOVERNANCE ENDPOINTS")
+        print("="*50)
+        
+        # Test event injections
+        events_to_test = [
+            {"event_type": "energy_boost", "params": {"amount": 0.3}},
+            {"event_type": "spawn_agents", "params": {"count": 3}},
+            {"event_type": "mutation_wave", "params": {}},
+        ]
+        
+        for event in events_to_test:
+            success, result = self.run_test(f"Inject Event: {event['event_type']}", "POST", "governance/inject", 200, data=event)
+            if success:
+                print(f"   Event result: {result.get('message', 'No message')}")
+            time.sleep(1)  # Small delay between events
+        
+        # Get interventions history
+        self.run_test("Get Interventions", "GET", "governance/interventions", 200, params={"limit": 20})
+        
+        # Get scenarios
+        self.run_test("Get Scenarios", "GET", "governance/scenarios", 200)
+        
+        # Get AI recommendation
+        self.run_test("Get AI Recommendation", "POST", "governance/recommend", 200, 
+                     params={"context": "Population is declining, need intervention strategy"})
+
+    def test_replay_endpoints(self):
+        """Test replay system endpoints"""
+        print("\n" + "="*50)
+        print("⏮️ TESTING REPLAY ENDPOINTS")
+        print("="*50)
+        
+        # Get replay range
+        success, range_data = self.run_test("Get Replay Range", "GET", "replay/range", 200)
+        
+        if success and range_data:
+            # Get replay frame
+            current_tick = range_data.get('current_tick', 0)
+            if current_tick > 0:
+                self.run_test("Get Replay Frame", "GET", f"replay/frame/{current_tick}", 200)
+            
+            # Create replay session
+            start_tick = max(0, current_tick - 10)
+            self.run_test("Create Replay Session", "POST", "replay/session", 200, 
+                         params={"start_tick": start_tick, "end_tick": current_tick})
+
+    def test_alerts_endpoints(self):
+        """Test alerts system endpoints"""
+        print("\n" + "="*50)
+        print("🚨 TESTING ALERTS ENDPOINTS")
+        print("="*50)
+        
+        # Get alerts
+        self.run_test("Get Alerts", "GET", "alerts", 200, params={"unresolved_only": True, "limit": 20})
+
     def cleanup_resources(self):
         """Clean up created test resources"""
         print("\n" + "="*50)
