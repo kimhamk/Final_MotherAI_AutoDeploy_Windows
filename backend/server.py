@@ -1,9 +1,10 @@
 """
-Mother AI - FastAPI Server
-Complete API with Memory, Intelligence, and Multi-AI orchestration
+Mother AI - FastAPI Server v3
+Complete API with Memory, Intelligence, Multi-AI orchestration & Governance
 """
 from fastapi import FastAPI, APIRouter, WebSocket, WebSocketDisconnect, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from dotenv import load_dotenv
 from motor.motor_asyncio import AsyncIOMotorClient
 from contextlib import asynccontextmanager
@@ -27,6 +28,10 @@ from universe_engine import get_universe, reset_universe, Universe
 from mother_ai_engine import get_mother_ai, MotherAIEngine
 from memory_engine import MemoryEngine, set_memory_engine, get_memory_engine
 from intelligence_engine import IntelligenceEngine, set_intelligence_engine, get_intelligence_engine
+from orchestration import (
+    LLMRouter, AutoPilot, GovernancePanel, TaskType, AIRole,
+    setup_orchestration, get_router, get_autopilot, get_governance
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
