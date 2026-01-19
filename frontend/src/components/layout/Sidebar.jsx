@@ -9,14 +9,20 @@ import {
   Building2,
   ScrollText,
   Settings,
-  Zap
+  Zap,
+  Clock,
+  Sparkles,
+  Box
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const navItems = [
   { path: '/', icon: Activity, label: 'Dashboard', exact: true },
+  { path: '/universe3d', icon: Box, label: '3D Universe' },
   { path: '/agents', icon: Users, label: 'Agents' },
   { path: '/chat', icon: MessageSquare, label: 'Mother AI' },
+  { path: '/intelligence', icon: Sparkles, label: 'Intelligence' },
+  { path: '/timeline', icon: Clock, label: 'Timeline' },
   { path: '/projects', icon: FolderKanban, label: 'Projets' },
   { path: '/societies', icon: Building2, label: 'Sociétés' },
   { path: '/logs', icon: ScrollText, label: 'Logs' },
@@ -40,7 +46,7 @@ export function Sidebar({ isConnected }) {
               MOTHER AI
             </h1>
             <p className="text-[10px] font-mono text-cyan-400/70 uppercase tracking-widest">
-              Cognitive Core
+              Cognitive Core v2
             </p>
           </div>
         </div>

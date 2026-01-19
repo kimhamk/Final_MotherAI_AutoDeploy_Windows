@@ -5,8 +5,11 @@ import { UniverseProvider, useUniverse } from "./context/UniverseContext";
 import { useWebSocket } from "./hooks/useWebSocket";
 import { Layout } from "./components/layout/Layout";
 import DashboardPage from "./pages/DashboardPage";
+import Universe3DPage from "./pages/Universe3DPage";
 import AgentsPage from "./pages/AgentsPage";
 import ChatPage from "./pages/ChatPage";
+import IntelligencePage from "./pages/IntelligencePage";
+import TimelinePage from "./pages/TimelinePage";
 import ProjectsPage from "./pages/ProjectsPage";
 import SocietiesPage from "./pages/SocietiesPage";
 import LogsPage from "./pages/LogsPage";
@@ -16,7 +19,6 @@ function AppContent() {
   const { isConnected, universeData } = useWebSocket();
   const { updateFromWebSocket } = useUniverse();
 
-  // Sync WebSocket data with context
   useEffect(() => {
     if (universeData) {
       updateFromWebSocket({
@@ -35,8 +37,11 @@ function AppContent() {
       <Routes>
         <Route element={<Layout isConnected={isConnected} />}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/universe3d" element={<Universe3DPage />} />
           <Route path="/agents" element={<AgentsPage />} />
           <Route path="/chat" element={<ChatPage />} />
+          <Route path="/intelligence" element={<IntelligencePage />} />
+          <Route path="/timeline" element={<TimelinePage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/societies" element={<SocietiesPage />} />
           <Route path="/logs" element={<LogsPage />} />
