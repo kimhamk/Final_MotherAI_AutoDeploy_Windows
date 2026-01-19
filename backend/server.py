@@ -743,6 +743,94 @@ async def get_recommendation(context: str = Query(...)):
     return await governance.get_ai_recommendation(context)
 
 
+# ============= Voice Interface (Jarvis) =============
+
+class TTSRequest(BaseModel):
+    text: str
+    voice: Optional[str] = None
+    speed: Optional[float] = None
+
+class STTRequest(BaseModel):
+    audio_base64: str
+    language: Optional[str] = None
+
+@api_router.get("/voice/config")
+async def get_voice_config():
+    """Get current voice configuration and available voices"""
+    return voice_engine.get_config()
+
+@api_router.post("/voice/tts")
+async def text_to_speech(request: TTSRequest):
+    """Convert text to speech audio (returns base64)"""
+    result = await voice_engine.text_to_speech(
+        text=request.text,
+        voice=request.voice,
+        speed=request.speed
+    )
+    if not result.get("success"):
+        raise HTTPException(status_code=500, detail=result.get("error", "TTS failed"))
+    return result
+
+@api_router.post("/voice/stt")
+async def speech_to_text(request: STTRequest):
+    """Convert speech audio to text (accepts base64)"""
+    result = await voice_engine.speech_to_text_base64(
+        audio_base64=request.audio_base64,
+        language=request.language
+    )
+    if not result.get("success"):
+        raise HTTPException(status_code=500, detail=result.get("error", "STT failed"))
+    return result
+
+@api_router.post("/voice/set-voice")
+async def set_voice(voice: str = Query(...)):
+    """Change the current voice"""
+    if voice not in AVAILABLE_VOICES:
+        raise HTTPException(status_code=400, detail=f"Invalid voice. Available: {list(AVAILABLE_VOICES.keys())}")
+    voice_engine.set_voice(voice)
+    return {"success": True, "voice": voice}
+
+@api_router.post("/voice/set-speed")
+async def set_speed(speed: float = Query(..., ge=0.25, le=4.0)):
+    """Change speech speed (0.25 to 4.0)"""
+    voice_engine.set_speed(speed)
+    return {"success": True, "speed": speed}
+
+
+# ============= Web Search =============
+
+class WebSearchRequest(BaseModel):
+    query: str
+    num_results: int = 5
+
+class WebFetchRequest(BaseModel):
+    url: str
+    extract_text: bool = True
+
+@api_router.post("/web/search")
+async def web_search(request: WebSearchRequest):
+    """Search the web for information"""
+    result = await web_search_engine.search_web(request.query, request.num_results)
+    return result
+
+@api_router.post("/web/fetch")
+async def web_fetch(request: WebFetchRequest):
+    """Fetch content from a webpage"""
+    result = await web_search_engine.fetch_webpage(request.url, request.extract_text)
+    return result
+
+@api_router.post("/web/search-summarize")
+async def web_search_summarize(request: WebSearchRequest):
+    """Search web and get AI-summarized results"""
+    result = await web_search_engine.search_and_summarize(request.query, request.num_results)
+    return result
+
+@api_router.get("/web/history")
+async def web_history(limit: int = Query(default=20, le=100)):
+    """Get web search history"""
+    return {"history": web_search_engine.get_history(limit)}
+
+
 # ============= WebSocket =============
 
 @app.websocket("/ws")
