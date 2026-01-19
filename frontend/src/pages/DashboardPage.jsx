@@ -1,8 +1,8 @@
 import React from 'react';
-import { useUniverse } from '../../context/UniverseContext';
-import { UniverseView } from '../../components/universe/UniverseView';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Progress } from '../../components/ui/progress';
+import { useUniverse } from '../context/UniverseContext';
+import { UniverseView } from '../components/universe/UniverseView';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Progress } from '../components/ui/progress';
 import { 
   Users, 
   Zap, 

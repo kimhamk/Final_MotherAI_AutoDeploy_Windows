@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { societiesApi, agentsApi } from '../../services/api';
-import { useUniverse } from '../../context/UniverseContext';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Textarea } from '../../components/ui/textarea';
-import { Badge } from '../../components/ui/badge';
+import { societiesApi, agentsApi } from '../services/api';
+import { useUniverse } from '../context/UniverseContext';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Textarea } from '../components/ui/textarea';
+import { Badge } from '../components/ui/badge';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../../components/ui/dialog';
+} from '../components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../../components/ui/select';
+} from '../components/ui/select';
 import { Building2, Plus, Users, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 

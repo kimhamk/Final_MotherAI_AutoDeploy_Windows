@@ -11,7 +11,7 @@ import {
   Settings,
   Zap
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn } from '../../lib/utils';
 
 const navItems = [
   { path: '/', icon: Activity, label: 'Dashboard', exact: true },

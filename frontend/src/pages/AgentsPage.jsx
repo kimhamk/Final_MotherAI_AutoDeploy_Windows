@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { useUniverse } from '../../context/UniverseContext';
-import { agentsApi } from '../../services/api';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { ScrollArea } from '../../components/ui/scroll-area';
-import { Badge } from '../../components/ui/badge';
-import { Slider } from '../../components/ui/slider';
+import { useUniverse } from '../context/UniverseContext';
+import { agentsApi } from '../services/api';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { ScrollArea } from '../components/ui/scroll-area';
+import { Badge } from '../components/ui/badge';
+import { Slider } from '../components/ui/slider';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../../components/ui/dialog';
+} from '../components/ui/dialog';
 import { 
   Users, 
   Search, 
@@ -25,7 +25,7 @@ import {
   Activity
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '../../lib/utils';
+import { cn } from '../lib/utils';
 
 export default function AgentsPage() {
   const { agents } = useUniverse();

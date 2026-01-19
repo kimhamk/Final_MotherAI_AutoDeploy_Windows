@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { universeApi } from '../../services/api';
-import { useUniverse } from '../../context/UniverseContext';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Slider } from '../../components/ui/slider';
-import { Switch } from '../../components/ui/switch';
-import { Label } from '../../components/ui/label';
+import { universeApi } from '../services/api';
+import { useUniverse } from '../context/UniverseContext';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Slider } from '../components/ui/slider';
+import { Switch } from '../components/ui/switch';
+import { Label } from '../components/ui/label';
 import { Settings, RotateCcw, Save, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 
