@@ -1,37 +1,38 @@
-import React, { useRef, useMemo, useState, useCallback } from 'react';
+import React, { useRef, useMemo, useState, useCallback, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera, Stars, Html, Line } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera, Stars, Html } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Agent sphere component
+// Simplified Agent sphere component - optimized for performance
 function AgentSphere({ agent, onClick, isSelected }) {
   const meshRef = useRef();
   const [hovered, setHovered] = useState(false);
   
-  // Color based on generation and energy
+  // Memoize color calculation
   const color = useMemo(() => {
     const genRatio = Math.min((agent.generation || 0) / 10, 1);
-    const hue = 180 + genRatio * 100; // cyan to purple
-    const saturation = 70 + (agent.energy || 0) * 10;
-    const lightness = 40 + (agent.energy || 0) * 10;
+    const hue = 180 + genRatio * 100;
+    const saturation = 70 + Math.min((agent.energy || 0), 3) * 10;
+    const lightness = 40 + Math.min((agent.energy || 0), 3) * 10;
     return new THREE.Color(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
   }, [agent.generation, agent.energy]);
   
-  // Size based on energy
+  // Size based on energy - simplified
   const size = useMemo(() => {
-    return 0.015 + Math.min((agent.energy || 0), 3) * 0.008;
+    return 0.02 + Math.min((agent.energy || 0), 3) * 0.01;
   }, [agent.energy]);
   
-  // Animate
+  // Simple animation
   useFrame((state) => {
     if (meshRef.current) {
-      // Gentle floating animation
-      meshRef.current.position.y = (agent.y || 0.5) + Math.sin(state.clock.elapsedTime * 2 + agent.x * 10) * 0.005;
+      // Gentle floating effect
+      const y = (agent.y || 0.5) + Math.sin(state.clock.elapsedTime * 2 + (agent.x || 0) * 10) * 0.008;
+      meshRef.current.position.y = y - 0.5;
       
-      // Pulse if selected or hovered
+      // Pulse if selected
       if (isSelected || hovered) {
-        const pulse = 1 + Math.sin(state.clock.elapsedTime * 4) * 0.2;
-        meshRef.current.scale.setScalar(pulse);
+        const scale = 1 + Math.sin(state.clock.elapsedTime * 4) * 0.15;
+        meshRef.current.scale.setScalar(scale);
       } else {
         meshRef.current.scale.setScalar(1);
       }
@@ -42,21 +43,21 @@ function AgentSphere({ agent, onClick, isSelected }) {
     <mesh
       ref={meshRef}
       position={[(agent.x || 0.5) - 0.5, (agent.y || 0.5) - 0.5, (agent.z || 0.5) - 0.5]}
-      onClick={() => onClick?.(agent)}
-      onPointerOver={() => setHovered(true)}
+      onClick={(e) => { e.stopPropagation(); onClick?.(agent); }}
+      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); }}
       onPointerOut={() => setHovered(false)}
     >
-      <sphereGeometry args={[size, 16, 16]} />
+      <sphereGeometry args={[size, 12, 12]} />
       <meshStandardMaterial
         color={color}
         emissive={color}
-        emissiveIntensity={hovered || isSelected ? 0.8 : 0.3}
+        emissiveIntensity={hovered || isSelected ? 0.6 : 0.2}
         transparent
-        opacity={0.9}
+        opacity={0.85}
       />
       {(hovered || isSelected) && (
-        <Html position={[0, size + 0.03, 0]} center>
-          <div className="bg-slate-900/90 text-cyan-400 text-xs px-2 py-1 rounded font-mono whitespace-nowrap border border-cyan-500/30">
+        <Html position={[0, size + 0.04, 0]} center distanceFactor={2}>
+          <div className="bg-slate-900/90 text-cyan-400 text-xs px-2 py-1 rounded font-mono whitespace-nowrap border border-cyan-500/30 pointer-events-none">
             {agent.marker}
             <div className="text-[10px] text-slate-400">
               E: {(agent.energy || 0).toFixed(2)} | G: {agent.generation || 0}
@@ -68,105 +69,102 @@ function AgentSphere({ agent, onClick, isSelected }) {
   );
 }
 
-// Grid lines for the universe boundaries
+// Simple grid for universe boundaries
 function UniverseGrid() {
-  const gridSize = 0.5;
-  const gridColor = new THREE.Color('#164e63');
-  
   return (
     <group>
       {/* Bottom grid */}
       <gridHelper 
-        args={[1, 20, gridColor, gridColor]} 
-        position={[0, -gridSize, 0]}
-        rotation={[0, 0, 0]}
+        args={[1, 10, '#164e63', '#0c4a5e']} 
+        position={[0, -0.5, 0]}
       />
-      {/* Back grid */}
-      <gridHelper 
-        args={[1, 20, gridColor, gridColor]} 
-        position={[0, 0, -gridSize]}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      {/* Left grid */}
-      <gridHelper 
-        args={[1, 20, gridColor, gridColor]} 
-        position={[-gridSize, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-      
-      {/* Boundary box */}
+      {/* Boundary box - simple lines */}
       <lineSegments>
         <edgesGeometry args={[new THREE.BoxGeometry(1, 1, 1)]} />
-        <lineBasicMaterial color="#0891b2" opacity={0.3} transparent />
+        <lineBasicMaterial color="#0891b2" transparent opacity={0.4} />
       </lineSegments>
     </group>
   );
 }
 
-// Energy flow lines between nearby agents
-function EnergyConnections({ agents }) {
-  const connections = useMemo(() => {
-    if (!agents || agents.length < 2) return [];
-    
-    const lines = [];
-    const threshold = 0.15; // Distance threshold for connections
-    
-    // Only process first 50 agents for performance
-    const limitedAgents = agents.slice(0, 50);
-    
-    for (let i = 0; i < limitedAgents.length; i++) {
-      for (let j = i + 1; j < limitedAgents.length; j++) {
-        const a = limitedAgents[i];
-        const b = limitedAgents[j];
-        
-        const dx = (a.x || 0.5) - (b.x || 0.5);
-        const dy = (a.y || 0.5) - (b.y || 0.5);
-        const dz = (a.z || 0.5) - (b.z || 0.5);
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        
-        if (dist < threshold) {
-          lines.push({
-            start: [(a.x || 0.5) - 0.5, (a.y || 0.5) - 0.5, (a.z || 0.5) - 0.5],
-            end: [(b.x || 0.5) - 0.5, (b.y || 0.5) - 0.5, (b.z || 0.5) - 0.5],
-            opacity: 1 - dist / threshold
-          });
-        }
-      }
-    }
-    
-    return lines;
-  }, [agents]);
-  
-  return (
-    <group>
-      {connections.map((conn, i) => (
-        <Line
-          key={i}
-          points={[conn.start, conn.end]}
-          color="#0891b2"
-          lineWidth={1}
-          opacity={conn.opacity * 0.3}
-          transparent
-        />
-      ))}
-    </group>
-  );
-}
-
-// Auto-rotating camera
+// Auto-rotating camera component
 function AutoRotateCamera({ enabled }) {
   const { camera } = useThree();
   
   useFrame(({ clock }) => {
     if (enabled) {
-      const t = clock.getElapsedTime() * 0.1;
-      camera.position.x = Math.sin(t) * 1.5;
-      camera.position.z = Math.cos(t) * 1.5;
+      const t = clock.getElapsedTime() * 0.08;
+      camera.position.x = Math.sin(t) * 1.6;
+      camera.position.z = Math.cos(t) * 1.6;
       camera.lookAt(0, 0, 0);
     }
   });
   
   return null;
+}
+
+// Loading fallback
+function LoadingFallback() {
+  return (
+    <mesh>
+      <boxGeometry args={[0.2, 0.2, 0.2]} />
+      <meshBasicMaterial color="#0891b2" wireframe />
+    </mesh>
+  );
+}
+
+// Scene content - separated for Suspense
+function SceneContent({ agents, onSelectAgent, selectedAgentId, showConnections, autoRotate }) {
+  // Limit agents for performance
+  const displayAgents = useMemo(() => {
+    return agents.slice(0, 100);
+  }, [agents]);
+  
+  return (
+    <>
+      <PerspectiveCamera makeDefault position={[1.2, 0.9, 1.2]} fov={50} />
+      <OrbitControls 
+        enablePan={true}
+        enableZoom={true}
+        enableRotate={true}
+        minDistance={0.5}
+        maxDistance={4}
+        dampingFactor={0.05}
+        enableDamping
+      />
+      <AutoRotateCamera enabled={autoRotate} />
+      
+      {/* Lighting - simplified */}
+      <ambientLight intensity={0.4} />
+      <pointLight position={[2, 2, 2]} intensity={0.6} color="#06b6d4" />
+      <pointLight position={[-2, -1, -2]} intensity={0.3} color="#8b5cf6" />
+      
+      {/* Background */}
+      <color attach="background" args={['#030712']} />
+      <Stars radius={10} depth={50} count={500} factor={3} saturation={0} fade speed={0.5} />
+      
+      {/* Universe container */}
+      <group>
+        <UniverseGrid />
+        
+        {/* Agents */}
+        {displayAgents.map((agent) => (
+          <AgentSphere
+            key={agent.id || agent.marker}
+            agent={agent}
+            onClick={onSelectAgent}
+            isSelected={agent.id === selectedAgentId}
+          />
+        ))}
+        
+        {/* Center indicator */}
+        <mesh position={[0, 0, 0]}>
+          <sphereGeometry args={[0.008, 8, 8]} />
+          <meshBasicMaterial color="#06b6d4" />
+        </mesh>
+      </group>
+    </>
+  );
 }
 
 // Main 3D Universe component
@@ -177,51 +175,57 @@ export function Universe3D({
   showConnections = true,
   autoRotate = false 
 }) {
+  const [hasError, setHasError] = useState(false);
+  
+  // Error boundary for WebGL issues
+  const handleError = useCallback((error) => {
+    console.error('WebGL/Three.js error:', error);
+    setHasError(true);
+  }, []);
+  
+  if (hasError) {
+    return (
+      <div className="w-full h-full bg-slate-950 rounded-sm overflow-hidden flex items-center justify-center">
+        <div className="text-center p-8">
+          <div className="text-red-400 text-lg mb-2">WebGL Error</div>
+          <div className="text-slate-500 text-sm">
+            Unable to render 3D view. Please check your browser's WebGL support.
+          </div>
+          <button 
+            onClick={() => setHasError(false)}
+            className="mt-4 px-4 py-2 bg-cyan-500 text-black rounded hover:bg-cyan-400"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+  
   return (
-    <div className="w-full h-full bg-slate-950 rounded-sm overflow-hidden">
-      <Canvas>
-        <PerspectiveCamera makeDefault position={[1, 0.8, 1]} fov={50} />
-        <OrbitControls 
-          enablePan={true}
-          enableZoom={true}
-          enableRotate={true}
-          minDistance={0.5}
-          maxDistance={3}
-        />
-        <AutoRotateCamera enabled={autoRotate} />
-        
-        {/* Lighting */}
-        <ambientLight intensity={0.3} />
-        <pointLight position={[2, 2, 2]} intensity={0.5} color="#06b6d4" />
-        <pointLight position={[-2, -2, -2]} intensity={0.3} color="#8b5cf6" />
-        
-        {/* Background */}
-        <color attach="background" args={['#030712']} />
-        <Stars radius={5} depth={50} count={1000} factor={2} saturation={0} />
-        
-        {/* Universe */}
-        <group>
-          <UniverseGrid />
-          
-          {/* Energy connections */}
-          {showConnections && <EnergyConnections agents={agents} />}
-          
-          {/* Agents */}
-          {agents.map((agent) => (
-            <AgentSphere
-              key={agent.id}
-              agent={agent}
-              onClick={onSelectAgent}
-              isSelected={agent.id === selectedAgentId}
-            />
-          ))}
-        </group>
-        
-        {/* Center indicator */}
-        <mesh position={[0, 0, 0]}>
-          <sphereGeometry args={[0.005, 16, 16]} />
-          <meshBasicMaterial color="#06b6d4" />
-        </mesh>
+    <div className="w-full h-full bg-slate-950 rounded-sm overflow-hidden" data-testid="universe-3d-canvas">
+      <Canvas
+        gl={{ 
+          antialias: true,
+          alpha: false,
+          powerPreference: 'default',
+          failIfMajorPerformanceCaveat: false
+        }}
+        dpr={[1, 1.5]}
+        onError={handleError}
+        onCreated={({ gl }) => {
+          gl.setClearColor('#030712');
+        }}
+      >
+        <Suspense fallback={<LoadingFallback />}>
+          <SceneContent
+            agents={agents}
+            onSelectAgent={onSelectAgent}
+            selectedAgentId={selectedAgentId}
+            showConnections={showConnections}
+            autoRotate={autoRotate}
+          />
+        </Suspense>
       </Canvas>
     </div>
   );
