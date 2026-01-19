@@ -832,6 +832,147 @@ async def web_history(limit: int = Query(default=20, le=100)):
     return {"history": web_search_engine.get_history(limit)}
 
 
+# ============= Advanced Evolution (NanoAgents) =============
+
+@api_router.get("/evolution/agents")
+async def get_evolution_agents():
+    """Get all NanoAgents with advanced genetics"""
+    evo = get_evolution_manager()
+    return {
+        "agents": {aid: a.to_dict() for aid, a in evo['agents'].items()},
+        "count": len(evo['agents'])
+    }
+
+@api_router.post("/evolution/create-agent")
+async def create_nano_agent(
+    specialty: str = Query(default=None),
+    custom_genes: str = Query(default=None)
+):
+    """Create a new NanoAgent"""
+    evo = get_evolution_manager()
+    genes = None
+    if custom_genes:
+        try:
+            genes = AdvancedGenes.from_dict(json.loads(custom_genes))
+        except:
+            pass
+    
+    agent = NanoAgent(specialty=specialty, genes=genes)
+    evo['agents'][agent.agent_id] = agent
+    
+    return agent.to_dict()
+
+@api_router.post("/evolution/step")
+async def evolution_step():
+    """Run one evolution step for all NanoAgents"""
+    evo = get_evolution_manager()
+    elite = evo['elite_group']
+    
+    active_agents = [a for a in evo['agents'].values() if a.status == 'active']
+    births = []
+    deaths = []
+    actions = []
+    
+    # Each agent acts and steps
+    for agent in active_agents:
+        action = agent.act()
+        actions.append({'agent': agent.agent_id, 'action': action.action, 'success': action.success})
+        agent.step()
+        
+        # Check for elite status
+        if elite.evaluate_for_elite(agent):
+            elite.add_to_elite(agent)
+        
+        # Check death
+        if agent.status == 'dormant':
+            deaths.append(agent.agent_id)
+    
+    # Reproduction pairs
+    reproducible = [a for a in active_agents if a.can_reproduce()]
+    for i in range(0, len(reproducible) - 1, 2):
+        parent1 = reproducible[i]
+        parent2 = reproducible[i + 1]
+        
+        fusion_chance = (parent1.genes.fusion + parent2.genes.fusion) / 2 * 0.3
+        if random.random() < fusion_chance:
+            child = parent1.reproduce_with(parent2)
+            if child:
+                evo['agents'][child.agent_id] = child
+                births.append({
+                    'child': child.agent_id,
+                    'parents': [parent1.agent_id, parent2.agent_id]
+                })
+    
+    # Elite action
+    artifact = elite.elite_action(evo['agents'])
+    
+    return {
+        "tick": int(time.time()),
+        "active_agents": len([a for a in evo['agents'].values() if a.status == 'active']),
+        "total_agents": len(evo['agents']),
+        "births": births,
+        "deaths": deaths,
+        "actions_count": len(actions),
+        "elite_artifact": artifact
+    }
+
+@api_router.get("/evolution/elite")
+async def get_elite_group():
+    """Get elite group status"""
+    evo = get_evolution_manager()
+    return evo['elite_group'].to_dict()
+
+@api_router.get("/evolution/lineage/{agent_id}")
+async def get_agent_lineage(agent_id: str):
+    """Get lineage tree for an agent"""
+    evo = get_evolution_manager()
+    
+    def build_lineage(aid: str, depth: int = 0) -> Optional[Dict]:
+        if depth > 10 or aid not in evo['agents']:
+            return None
+        
+        agent = evo['agents'][aid]
+        return {
+            'id': agent.agent_id,
+            'marker': agent.marker,
+            'generation': agent.generation,
+            'specialty': agent.specialty,
+            'status': agent.status,
+            'parents': [build_lineage(p, depth + 1) for p in agent.parents if p in evo['agents']],
+            'children': [build_lineage(c, depth + 1) for c in agent.children[:5] if c in evo['agents']]
+        }
+    
+    return build_lineage(agent_id)
+
+@api_router.get("/evolution/artifacts")
+async def get_artifacts(limit: int = Query(default=50)):
+    """Get artifacts created by agents and elite"""
+    evo = get_evolution_manager()
+    all_artifacts = list(evo['elite_group'].artifacts)
+    
+    for agent in evo['agents'].values():
+        if agent.artifacts_created:
+            all_artifacts.extend([{'id': aid} for aid in agent.artifacts_created[-10:]])
+    
+    return {"artifacts": all_artifacts[-limit:]}
+
+@api_router.get("/evolution/language-stats")
+async def get_language_evolution_stats():
+    """Get language model diversity stats for all agents"""
+    evo = get_evolution_manager()
+    stats = {}
+    
+    for aid, agent in evo['agents'].items():
+        stats[aid] = {
+            'diversity_score': agent.language_model.diversity_score(),
+            'total_ngrams': agent.language_model.total,
+            'specialty': agent.specialty,
+            'status': agent.status
+        }
+    
+    return stats
+
+
 # ============= WebSocket =============
 
 @app.websocket("/ws")
