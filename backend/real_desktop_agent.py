@@ -330,7 +330,7 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='Mother AI Desktop Agent')
-    parser.add_argument('--server', '-s', default='https://ai-sovereign-2.preview.emergentagent.com',
+    parser.add_argument('--server', '-s', default='https://omnipotent-ai-6.preview.emergentagent.com',
                        help='URL du serveur Mother AI')
     args = parser.parse_args()
     

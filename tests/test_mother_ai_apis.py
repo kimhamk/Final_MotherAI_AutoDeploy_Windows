@@ -7,7 +7,7 @@ import requests
 import os
 import json
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://ai-sovereign-2.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://omnipotent-ai-6.preview.emergentagent.com')
 
 class TestHealthEndpoints:
     """Health and status endpoint tests"""
